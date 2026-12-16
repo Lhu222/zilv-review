@@ -109,12 +109,15 @@ async function createStore(opts) {
   if (url && url.trim()) {
     /* 云端：Postgres（Neon / Supabase / 自建均可，只要给连接串） */
     const { Pool } = require("pg");
-    /* 默认严格校验证书；只有连接串显式带 sslmode=no-verify/disable/no 才放宽 */
-    const insecure = /sslmode=(?:no-verify|no|disable)/.test(url);
+    /* TLS 策略：sslmode=disable/no→明文；no-verify→加密但不校验证书；其余(含require/默认)→加密且严格校验 */
+    let sslOpt;
+    if (/sslmode=(?:disable|no)\b/.test(url)) sslOpt = false;
+    else if (/sslmode=no-verify\b/.test(url)) sslOpt = { rejectUnauthorized: false };
+    else sslOpt = { require: true, rejectUnauthorized: true };
     const pool = new Pool({
       connectionString: url.trim(),
       max: Number(process.env.PG_POOL_MAX || 5),
-      ssl: insecure ? { rejectUnauthorized: false } : { require: true, rejectUnauthorized: true },
+      ssl: sslOpt,
       connectionTimeoutMillis: 15000,
     });
     await pool.query(SCHEMA_PG);          /* 建表（幂等） */

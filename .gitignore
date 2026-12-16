@@ -1,0 +1,15 @@
+# 忽略：数据、依赖、日志、临时实例 —— 绝不提交到公开仓库
+node_modules/
+data/
+data-*/
+server/data/
+server/data-*/
+*.db
+*.db-shm
+*.db-wal
+*.log
+隧道日志.txt
+云端版-完整工程.zip
+接入结果备忘.md
+云端版-修复与复验备忘.md
+部署仓库/
