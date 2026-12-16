@@ -1,0 +1,24 @@
+# Render 一键部署描述文件（Blueprint）—— 外接 Neon 持久数据库版
+#
+# 用法：把本仓库推到 GitHub → Render 控制台 New + → Blueprint → 连接本仓库。
+# Render 会读取本文件自动创建服务，并在下方三个 sync:false 的环境变量处让你填入真实值。
+#
+# 关键设计：
+#   - 计算跑在 Render 免费容器（15 分钟无流量会休眠，下次访问约 1 分钟唤醒，属正常）。
+#   - 数据存 Neon 持久库（DATABASE_URL），容器重启/休眠都不会丢账号与进度。
+#   - 不再使用 Render 免费档不提供的持久磁盘。
+
+services:
+  - type: docker
+    name: zilv-review
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: DATABASE_URL      # ← 填 Neon 的连接串（含密码），不要写进仓库
+        sync: false
+      - key: ADMIN_TOKEN       # ← 填你自己的发布口令
+        sync: false
+      - key: MAX_USERS
+        value: "200"
+    healthCheckPath: /api/health
+    # 说明：不配置 disk，因为数据已在 Neon，容器本地目录只用于临时文件。
