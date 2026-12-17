@@ -24,6 +24,7 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const zlib = require("node:zlib");
 const { createStore } = require("./store");
 
 /* ------------------------------------------------------------------ */
@@ -39,6 +40,10 @@ const ADMIN_TOKEN = process.env.ADMIN_TOKEN || "";
 const MAX_USERS = process.env.MAX_USERS === undefined ? 200 : Number(process.env.MAX_USERS);
 
 const SESSION_TTL_MS = 30 * 24 * 3600 * 1000;   /* 会话 30 天 */
+
+/* 文本响应压缩：免费隧道带宽极低，110KB 页面需压到约 1/5 才打得穿 */
+const GZIP_MIN = 1024;
+const COMPRESSIBLE_RE = /^(text\/|application\/(json|javascript|x-javascript))/i;
 const MAX_STATE_BYTES = 1.5 * 1024 * 1024;      /* 单人进度上限 1.5MB */
 const MAX_BODY_BYTES = 2.5 * 1024 * 1024;       /* 请求体上限 2.5MB */
 const NAME_RE = /^[\w\u4e00-\u9fa5][\w\u4e00-\u9fa5.\-]{1,23}$/u;
@@ -138,14 +143,34 @@ function rateLimited(req) {
 
 function send(res, code, body, headers) {
   const buf = Buffer.isBuffer(body) ? body : Buffer.from(String(body));
-  res.writeHead(code, Object.assign({
+  const h = Object.assign({
     "Content-Type": "text/plain; charset=utf-8",
     "Content-Length": buf.length,
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "SAMEORIGIN",
     "Referrer-Policy": "no-referrer",
     "Cache-Control": "no-store",
-  }, headers || {}));
+  }, headers || {});
+
+  const type = String(h["Content-Type"] || "");
+  const req = res.req;
+  const ae = req && req.headers ? String(req.headers["accept-encoding"] || "") : "";
+  const canGzip = buf.length >= GZIP_MIN && /gzip/i.test(ae) && COMPRESSIBLE_RE.test(type) && h["Content-Encoding"] === undefined;
+  if (canGzip) {
+    try {
+      const gz = zlib.gzipSync(buf, { level: 9 });
+      if (gz.length < buf.length) {
+        h["Content-Encoding"] = "gzip";
+        h["Content-Length"] = gz.length;
+        h["Vary"] = "Accept-Encoding";
+        res.writeHead(code, h);
+        res.end(gz);
+        return;
+      }
+    } catch (e) { /* 压缩异常就回退原文，不影响可用性 */ }
+  }
+  if (COMPRESSIBLE_RE.test(type)) h["Vary"] = "Accept-Encoding";
+  res.writeHead(code, h);
   res.end(buf);
 }
 
