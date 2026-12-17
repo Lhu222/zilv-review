@@ -114,8 +114,11 @@ async function createStore(opts) {
     if (/sslmode=(?:disable|no)\b/.test(url)) sslOpt = false;
     else if (/sslmode=no-verify\b/.test(url)) sslOpt = { rejectUnauthorized: false };
     else sslOpt = { require: true, rejectUnauthorized: true };
+    /* Neon 给的串通常是 sslmode=require。当前 pg 把它当作 verify-full 的别名，
+       但 pg v9 起会改成 libpq 原始语义（不校验证书）。这里显式规范化，锁定严格校验行为。 */
+    const safeUrl = /sslmode=require\b/.test(url) ? url.replace(/sslmode=require\b/, "sslmode=verify-full") : url;
     const pool = new Pool({
-      connectionString: url.trim(),
+      connectionString: safeUrl.trim(),
       max: Number(process.env.PG_POOL_MAX || 5),
       ssl: sslOpt,
       connectionTimeoutMillis: 15000,
