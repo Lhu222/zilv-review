@@ -1,0 +1,38 @@
+# Netlify 站点配置 —— 免银行卡上线路线
+#
+# 免费档：$0、注册与部署都不要求信用卡；超额只会暂停服务，不会扣费。
+# 页面走静态托管（dist/index.html），账号与进度走 netlify/functions 下的后端函数，
+# 数据存在外部 Postgres（Neon 免费库）里，容器销毁也不会丢数据。
+
+[build]
+  # 静态首页 dist/index.html 已随代码提交，这里跑一条极轻的同步脚本，
+  # 页面没变时它会直接跳过，不改动内容。
+  command = "node server/tools/netlify_build.js"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  node_version = "22"
+  # 数据库驱动随函数打包；pg 的可选原生模块用不到，排除以免 esbuild 报错。
+  external = ["pg-native"]
+
+# 注意：这里不写 /api/* 的 redirects。
+# 接口由函数文件里的 config.path = ["/api/*"] 直接接管，
+# 函数拿到的仍是原始路径，能按 /api/state 之类正确分发。
+# 若改用 redirects 转到内部函数地址，路径会被改写成分发不认识的形式。
+
+# 页面是工作台数据本身，不能被缓存住，否则换设备会看到旧进度。
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "no-referrer"
+
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Cache-Control = "no-store"
+    X-Content-Type-Options = "nosniff"
