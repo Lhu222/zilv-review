@@ -121,7 +121,9 @@ async function createStore(opts) {
       connectionString: safeUrl.trim(),
       max: Number(process.env.PG_POOL_MAX || 5),
       ssl: sslOpt,
-      connectionTimeoutMillis: 15000,
+      /* 跑在免卡函数平台上时，函数本身有执行时长上限。这里留足余量：
+         连不上就快速失败并返回明确错误，而不是把整个请求拖到被平台掐断。 */
+      connectionTimeoutMillis: Number(process.env.PG_CONNECT_TIMEOUT_MS || 8000),
     });
     await pool.query(SCHEMA_PG);          /* 建表（幂等） */
     return pgBackend(pool);
