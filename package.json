@@ -10,6 +10,6 @@
     "start": "node server/cloud.js"
   },
   "dependencies": {
-    "pg": "^8.13.1"
+    "pg": "^8.23.1"
   }
 }
