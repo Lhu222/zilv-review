@@ -11,8 +11,17 @@
  *     通过环境变量 DATABASE_URL 注入；缺串时会退回临时目录 SQLite 并如实上报后端类型。
  */
 
-import core from "../../server/api-core.js";
-import storeMod from "../../server/store.js";
+/*
+ * 平台构建适配（重要，别删）：
+ * 构建时函数会被打包成单个 ESM 文件，而业务核心（server/api-core.js、server/store.js）
+ * 是 CommonJS，内部用 require 加载内置模块和数据库驱动。打包成 ESM 后 require 不复存在，
+ * 会在运行时报 "Dynamic require of ..." 导致接口全挂。
+ * 因此这里先把 require 挂到全局，再动态加载业务核心 —— 顺序不能调换。
+ */
+import { createRequire } from "node:module";
+globalThis.require = createRequire(import.meta.url);
+const core = (await import("../../server/api-core.js")).default;
+const storeMod = (await import("../../server/store.js")).default;
 
 /* 页面在线状态探测：函数容器里没有静态目录的文件，
    所以回访站点根地址确认真实发布结果，并缓存 5 分钟，避免每次健康检查都抓一遍。 */
