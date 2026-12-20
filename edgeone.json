@@ -1,0 +1,24 @@
+{
+  "nodeVersion": "22",
+  "buildCommand": "node server/tools/netlify_build.js",
+  "installCommand": "npm install --omit=dev",
+  "outputDirectory": "dist",
+  "agents": {
+    "dir": "agents",
+    "timeout": 300,
+    "sandbox": {
+      "timeout": 300
+    },
+    "externalNodeModules": ["pg"],
+    "includeFiles": [
+      "server/ai-core.js",
+      "server/api-core.js",
+      "server/store.js"
+    ]
+  },
+  "cloudFunctions": {
+    "nodejs": {
+      "externalNodeModules": ["pg"]
+    }
+  }
+}

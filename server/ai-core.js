@@ -15,6 +15,10 @@
  *   cfg.baseUrl  选填，默认 https://dashscope.aliyuncs.com/compatible-mode/v1
  *   cfg.model    选填，默认 qwen-plus；建议用控制台里显示"有免费额度"的 model code
  *   cfg.timeoutMs 选填，单次请求上限，默认 45000
+ *
+ * 单次调用可选传 opts.signal（AbortSignal）：
+ *   AI 服务端路由（agents/chat）把请求自身的 signal 透传下来，
+ *   用户点「停止」或断开连接时能立刻中断上游 fetch，不浪费模型额度。
  */
 
 const DEFAULT_BASE = "https://dashscope.aliyuncs.com/compatible-mode/v1";
@@ -103,7 +107,9 @@ async function callModel(aiCfg, messages, opts) {
     stream: false,
   };
 
-  const signal = buildAbort(aiCfg.timeoutMs || DEFAULT_TIMEOUT);
+  /* 外部中断信号（可选）与超时信号合并后再交给 fetch */
+  const extSignal = o.signal || null;
+  const signal = combineSignals([buildAbort(aiCfg.timeoutMs || DEFAULT_TIMEOUT), extSignal]);
   let res;
   try {
     res = await fetch(url, {
@@ -116,6 +122,12 @@ async function callModel(aiCfg, messages, opts) {
       signal: signal,
     });
   } catch (e) {
+    /* 外部主动中断优先判定，避免被当成超时报给前端 */
+    if (extSignal && extSignal.aborted) {
+      const stopped = new Error("已停止生成。");
+      stopped.code = "aborted";
+      throw stopped;
+    }
     const timed = e && (e.name === "AbortError" || e.name === "TimeoutError");
     const err = new Error(timed
       ? "AI 响应超时（超过 " + Math.round((aiCfg.timeoutMs || DEFAULT_TIMEOUT) / 1000) + " 秒），请稍后重试或缩短问题。"
@@ -124,7 +136,17 @@ async function callModel(aiCfg, messages, opts) {
     throw err;
   }
 
-  const text = await res.text().catch(function () { return ""; });
+  let text = "";
+  try {
+    text = await res.text();
+  } catch (e) {
+    if (extSignal && extSignal.aborted) {
+      const stopped = new Error("已停止生成。");
+      stopped.code = "aborted";
+      throw stopped;
+    }
+    text = "";
+  }
   if (!res.ok) {
     const err = new Error(mapUpstreamError(res.status, text));
     err.code = "upstream";
@@ -177,6 +199,31 @@ function buildAbort(ms) {
     return ctrl.signal;
   } catch (e) {
     return undefined;
+  }
+}
+
+/* 合并超时信号与外部中断信号；任一触发即中断上游 fetch。
+   优先用标准 AbortSignal.any，缺失时退回手写转发。 */
+function combineSignals(list) {
+  const arr = (list || []).filter(Boolean);
+  if (!arr.length) return undefined;
+  if (arr.length === 1) return arr[0];
+  try {
+    if (typeof AbortSignal === "function" && typeof AbortSignal.any === "function") {
+      return AbortSignal.any(arr);
+    }
+  } catch (e) { /* 走下面的兜底 */ }
+  try {
+    const ctrl = new AbortController();
+    for (const s of arr) {
+      if (s.aborted) { ctrl.abort(); break; }
+      s.addEventListener("abort", function () {
+        try { ctrl.abort(); } catch (e) { /* 忽略 */ }
+      }, { once: true });
+    }
+    return ctrl.signal;
+  } catch (e) {
+    return arr[0];
   }
 }
 
@@ -320,15 +367,20 @@ function createAi(cfg) {
         tasks: Object.keys(TASKS),
       };
     },
-    run: async function (task, input) {
+    run: async function (task, input, opts) {
       const spec = TASKS[task];
       if (!spec) {
         const err = new Error("不支持的 AI 任务类型");
         err.code = "bad_task";
         throw err;
       }
+      const o = opts || {};
       const messages = buildMessages(task, input || {});
-      const out = await callModel(conf, messages, { maxTokens: spec.maxTokens, temperature: spec.temperature });
+      const out = await callModel(conf, messages, {
+        maxTokens: spec.maxTokens,
+        temperature: spec.temperature,
+        signal: o.signal || null,
+      });
       return out;
     },
   };
