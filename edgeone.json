@@ -17,8 +17,6 @@
     ]
   },
   "cloudFunctions": {
-    "nodejs": {
-      "externalNodeModules": ["pg"]
-    }
+    "externalNodeModules": ["pg"]
   }
 }

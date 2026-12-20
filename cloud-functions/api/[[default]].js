@@ -20,11 +20,33 @@
  * 因此这里先把 require 挂到全局，再动态加载业务核心 —— 顺序不能调换。
  */
 import { createRequire } from "node:module";
-globalThis.require = createRequire(import.meta.url);
-const core = (await import("../../server/api-core.js")).default;
-const storeMod = (await import("../../server/store.js")).default;
-const aiMod = await import("../../server/ai-core.js");
-const createAi = aiMod.createAi || (aiMod.default && aiMod.default.createAi);
+
+/* 惰性加载业务核心（重要，别改回顶层 await）：
+   平台的打包目标（node14）不支持顶层 await，入口模块顶层一旦出现 await 直接构建失败；
+   同时顶层也不能有副作用式加载。因此改为首次调用时加载一次并缓存 Promise。
+   createRequire 的挂载必须发生在动态 import 之前，否则打包成 ESM 后仍是 "Dynamic require of ..."。 */
+let corePromise = null;
+
+function loadCore() {
+  if (!corePromise) {
+    corePromise = (async function () {
+      globalThis.require = createRequire(import.meta.url);
+      const coreMod = await import("../../server/api-core.js");
+      const storeModule = await import("../../server/store.js");
+      const aiModule = await import("../../server/ai-core.js");
+      const apiCore = coreMod.default || coreMod;
+      const storeMod = storeModule.default || storeModule;
+      const createAi =
+        aiModule.createAi || (aiModule.default && aiModule.default.createAi);
+      return { core: apiCore, storeMod: storeMod, createAi: createAi };
+    })().catch(function (e) {
+      /* 加载失败不缓存，下一次请求可以重试 */
+      corePromise = null;
+      throw e;
+    });
+  }
+  return corePromise;
+}
 
 /* 需要从 context.env 同步到 process.env 的键：
    server/store.js 直接读 process.env.DATABASE_URL，云函数环境只保证 context.env 有值，
@@ -113,27 +135,33 @@ function envSignature() {
 function boot() {
   const sig = envSignature();
   if (!boots.has(sig)) {
-    const p = storeMod
-      .createStore({ dataDir: process.env.TMPDIR || "/tmp" })
-      .then(function (store) {
-        const ai = createAi
-          ? createAi({
-              apiKey: process.env.AI_API_KEY || process.env.DASHSCOPE_API_KEY || "",
-              baseUrl: process.env.AI_BASE_URL || "",
-              model: process.env.AI_MODEL || "",
-              timeoutMs: process.env.AI_TIMEOUT_MS || "",
-            })
-          : null;
-        return core.createApp({
-          store: store,
-          page: makePage(typeof fetch === "function" ? fetch : null),
-          adminToken: process.env.ADMIN_TOKEN || "",
-          maxUsers:
-            process.env.MAX_USERS === undefined
-              ? 200
-              : Number(process.env.MAX_USERS),
-          ai: ai,
-        });
+    const p = loadCore()
+      .then(function (mods) {
+        const core = mods.core;
+        const storeMod = mods.storeMod;
+        const createAi = mods.createAi;
+        return storeMod
+          .createStore({ dataDir: process.env.TMPDIR || "/tmp" })
+          .then(function (store) {
+            const ai = createAi
+              ? createAi({
+                  apiKey: process.env.AI_API_KEY || process.env.DASHSCOPE_API_KEY || "",
+                  baseUrl: process.env.AI_BASE_URL || "",
+                  model: process.env.AI_MODEL || "",
+                  timeoutMs: process.env.AI_TIMEOUT_MS || "",
+                })
+              : null;
+            return core.createApp({
+              store: store,
+              page: makePage(typeof fetch === "function" ? fetch : null),
+              adminToken: process.env.ADMIN_TOKEN || "",
+              maxUsers:
+                process.env.MAX_USERS === undefined
+                  ? 200
+                  : Number(process.env.MAX_USERS),
+              ai: ai,
+            });
+          });
       })
       .catch(function (e) {
         boots.delete(sig);
