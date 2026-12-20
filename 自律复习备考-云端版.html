@@ -598,7 +598,9 @@ button{font-family:inherit}
         问答题：<code>题型|题干|答案|解析</code><br>
         示例：<code>选择|下列属于序栈特点的是|A.随机存取|B.先进后出|C.先进先出|D.指针指向首元素|B|栈只能从栈顶存取</code><br>
         示例：<code>判断|数据库系统中数据的持久化存储单位是记录|错|基本存储单位是数据页</code><br>
-        从 Excel 直接复制的列（制表符分隔）也可粘贴导入；题型可省略，系统按选项自动判断。
+        从 Excel 直接复制的列（制表符分隔）也可粘贴导入；题型可省略，系统按选项自动判断。<br>
+        <b>学习通 / 超星作业页</b>：在作业详情页 <code>Ctrl+A</code> 全选、<code>Ctrl+C</code> 复制，整页文字直接粘进下面文本框即可，
+        自动识别单选、多选、判断、填空、简答及「正确答案 / 解析」，不用改格式。没有标准答案的题会跳过（只整理已能看到答案的题目）。
       </div>
       <div class="bank-tools">
         <div class="field" style="flex:1 1 170px">
@@ -610,7 +612,7 @@ button{font-family:inherit}
         <button class="btn small primary" id="impBtn">解析并导入</button>
         <button class="btn small ghost" id="impDemo">填入示例题目</button>
       </div>
-      <textarea id="impText" placeholder="把题目按上面的格式粘贴到这里，一行一题。支持一次几十上百题。"></textarea>
+      <textarea id="impText" placeholder="一行一题按格式粘贴，或直接粘贴从学习通作业页 Ctrl+A 复制的整页文字。支持一次几十上百题。"></textarea>
       <div class="small" id="impMsg" style="margin-top:8px"></div>
     </div>
     <div class="filters" id="bankSubjectFilter"></div>
@@ -1377,6 +1379,99 @@ function normBool(v){
   if(/^(错|错误|×|否|false|F|N|no)$/i.test(t)) return "错";
   return t;
 }
+/* SECTION: 学习通作业文本适配 */
+/* 把学习通/超星作业页 Ctrl+A 复制出来的整页文字，整理成 parseQuestions 认识的行格式。
+   纯本地文本整理：不访问学习通、不读取账号、不代答题、不绕过页面限制。 */
+function isXxtText(raw){
+  return /[（(【\[]\s*(单选题|多选题|判断题|填空题|简答题|论述题|计算题|不定项)|(正确答案|参考答案|标准答案|我的答案)\s*[:：]/m.test(String(raw || ""));
+}
+var XXT_TYPES = "单选题|多选题|不定项选择题|不定项|判断题|填空题|简答题|论述题|计算题|名词解释|其他题型";
+function xxtKind(s){
+  if(/多选|不定项/.test(s)) return "multi";
+  if(/判断/.test(s)) return "tf";
+  if(/填空|简答|论述|计算|名词解释|其他/.test(s)) return "qa";
+  if(/单选|选择/.test(s)) return "mc";
+  return "";
+}
+function xxtToRows(raw){
+  var lines = String(raw || "").replace(/\u00a0/g, " ").replace(/\r/g, "").split("\n");
+  var out = [], seen = 0, skipped = 0, section = "", cur = null;
+  var secRe  = new RegExp("^\\s*[一二三四五六七八九十]+[、.．]\\s*(" + XXT_TYPES + ")");
+  var numRe  = /^\s*(\d{1,3})\s*[.、．)）]\s*(.*)$/;
+  var tagRe  = new RegExp("^\\s*[（(【\\[]?\\s*(" + XXT_TYPES + ")\\s*(?:[,，:：][^)）\\]】]*)?\\s*[)）\\]】]?\\s*[:：,，]?\\s*(.*)$");
+  var ansRe  = /^\s*(正确答案|参考答案|标准答案|答案)\s*[:：]\s*(.*)$/;
+  var myRe   = /^\s*我的答案\s*[:：]/;
+  var explRe = /^\s*(答案解析|试题解析|解析|评分标准)\s*[:：]\s*(.*)$/;
+  var optRe  = /^([A-H])\s*[.、．)）:：]\s*(.*)$/;
+  function esc(x){ return String(x == null ? "" : x).replace(/[|｜\t]/g, " ").replace(/\s+/g, " ").trim(); }
+  function row(type, stem, parts, ans, expl){
+    return [type, esc(stem)].concat(parts.map(esc), [esc(ans), esc(expl)]).join("|");
+  }
+  function flush(){
+    if(!cur) return;
+    seen++;
+    var stem = cur.stem.join(" ").replace(/[（(]\s*\d+(?:\.\d+)?\s*分\s*[)）]\s*/g, "").trim();
+    var opts = cur.opts, ans = String(cur.ans).trim(), expl = cur.expl.join(" ").trim();
+    var kind = cur.kind || section || (opts.length >= 2 ? "mc" : "qa");
+    if(!ans){ skipped++; cur = null; return; }
+    if(kind === "tf"){
+      var a = ans.toUpperCase().replace(/\s/g, "");
+      if(/^(A|对|正确|√|是|T|TRUE|YES)$/i.test(a)) a = "对";
+      else if(/^(B|错|错误|×|否|F|FALSE|NO)$/i.test(a)) a = "错";
+      if(a !== "对" && a !== "错"){ skipped++; cur = null; return; }
+      out.push(row("判断", stem, [], a, expl));
+    } else if(kind === "mc" && opts.length >= 2){
+      var letter = ans.toUpperCase().replace(/[^A-H]/g, "");
+      if(letter.length !== 1){ skipped++; cur = null; return; }
+      out.push(row("选择", stem, opts, letter, expl));
+    } else if(kind === "multi" && opts.length >= 2){
+      var letters = ans.toUpperCase().replace(/[^A-H]/g, "");
+      if(!letters){ skipped++; cur = null; return; }
+      out.push(row("问答", stem + "（" + opts.join("；") + "）", [], letters, expl));
+    } else {
+      out.push(row("问答", stem, [], ans, expl));
+    }
+    cur = null;
+  }
+  lines.forEach(function(l){
+    var ln = l.trim();
+    if(!ln) return;
+    var mSec = ln.match(secRe);
+    if(mSec){ flush(); section = xxtKind(mSec[1]); return; }
+    var mNum = ln.match(numRe);
+    if(mNum){
+      flush();
+      var rest = mNum[2];
+      var mTag = rest.match(tagRe);
+      cur = { kind: mTag ? xxtKind(mTag[1]) : section, stem: [], opts: [], ans: "", expl: [] };
+      var body = mTag ? mTag[2] : rest;
+      body = body.replace(/[（(]\s*\d+(?:\.\d+)?\s*分\s*[)）]\s*/g, "").trim();
+      if(body) cur.stem.push(body);
+      return;
+    }
+    if(!cur) return;                      /* 题目前的页面菜单等噪声直接忽略 */
+    var mA = ln.match(ansRe);
+    if(mA){ if(mA[2].trim()) cur.ans = mA[2].trim(); return; }
+    if(myRe.test(ln)) return;            /* 自己的作答不当标准答案 */
+    var mE = ln.match(explRe);
+    if(mE){ if(mE[2].trim()) cur.expl.push(mE[2].trim()); return; }
+    var pieces = ln.split(/(?=[A-H]\s*[.、．)）:：])/).filter(function(x){ return x.trim(); });
+    if(/^[A-H]\s*[.、．)）:：]/.test(ln) && pieces.every(function(x){ return optRe.test(x.trim()); })){
+      pieces.forEach(function(x){
+        var m = x.trim().match(optRe);
+        if(m[2].trim()) cur.opts.push(m[1] + ". " + m[2].trim());
+      });
+      return;
+    }
+    var mOpt = ln.match(/^\s*([A-H])\s+(.+)$/);
+    if(mOpt){ cur.opts.push(mOpt[1] + ". " + mOpt[2].trim()); return; }
+    if(cur.ans || cur.expl.length) cur.expl.push(ln);
+    else cur.stem.push(ln);
+  });
+  flush();
+  return { rows: out.join("\n"), seen: seen, skipped: skipped };
+}
+
 function parseQuestions(raw, subject){
   var lines = String(raw || "").split(/\r?\n/), ok = 0, errs = [];
   lines.forEach(function(line, i){
@@ -1842,9 +1937,17 @@ $("kpReciteBtn").onclick = function(){
 $("impBtn").onclick = function(){
   var raw = $("impText").value;
   if(!raw.trim()){ $("impMsg").textContent = "文本框是空的，先粘贴题目。"; return; }
+  var xx = null;
+  if(isXxtText(raw)){
+    xx = xxtToRows(raw);
+    if(xx.rows.trim()) raw = xx.rows;
+  }
   var r = parseQuestions(raw, $("impSubject").value || "其他");
   save(); renderBank(); renderQuizControls();
-  $("impMsg").textContent = "成功导入 " + r.ok + " 道题。" + (r.errs.length ? ("跳过 " + r.errs.length + " 行：" + r.errs.slice(0,3).join("；")) : "");
+  var pre = (xx && xx.rows.trim())
+    ? "识别为学习通作业文本：读到 " + xx.seen + " 题，" + (xx.skipped ? "其中 " + xx.skipped + " 题没有标准答案已跳过，" : "")
+    : "";
+  $("impMsg").textContent = pre + "成功导入 " + r.ok + " 道题。" + (r.errs.length ? ("跳过 " + r.errs.length + " 行：" + r.errs.slice(0,3).join("；")) : "");
   if(r.ok){ $("impText").value = ""; toast("已导入 " + r.ok + " 道题"); }
 };
 $("impDemo").onclick = fillDemo;
