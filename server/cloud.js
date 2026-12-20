@@ -17,6 +17,10 @@
  *   DATABASE_URL  设置后改用 Postgres（云端持久），留空则用本机 SQLite
  *   ADMIN_TOKEN   发布/导出接口的口令，不设置则这两个接口关闭
  *   MAX_USERS     允许注册的最大账号数，默认 200，设 0 表示不限
+ *   AI_API_KEY    模型服务密钥（也兼容 DASHSCOPE_API_KEY），不设置则 AI 助教关闭
+ *   AI_BASE_URL   模型服务地址，默认阿里云百炼的 OpenAI 兼容端点
+ *   AI_MODEL      模型名，默认 qwen-plus
+ *   AI_TIMEOUT_MS 单次模型请求超时，默认 45000
  */
 
 const http = require("node:http");
@@ -26,6 +30,7 @@ const zlib = require("node:zlib");
 
 const core = require("./api-core");
 const { createStore } = require("./store");
+const { createAi } = require("./ai-core");
 
 /* ------------------------------------------------------------------ */
 /* 配置                                                                */
@@ -38,6 +43,14 @@ const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, "data");
 const PUB_DIR = path.join(DATA_DIR, "public");
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || "";
 const MAX_USERS = process.env.MAX_USERS === undefined ? 200 : Number(process.env.MAX_USERS);
+
+/* AI 助教：密钥只留在服务端进程，页面与浏览器都拿不到 */
+const ai = createAi({
+  apiKey: process.env.AI_API_KEY || process.env.DASHSCOPE_API_KEY || "",
+  baseUrl: process.env.AI_BASE_URL || "",
+  model: process.env.AI_MODEL || "",
+  timeoutMs: process.env.AI_TIMEOUT_MS || "",
+});
 
 const MAX_BODY_BYTES = 2.5 * 1024 * 1024;   /* 与核心保持一致 */
 
@@ -218,6 +231,7 @@ async function main() {
     page: page,
     adminToken: ADMIN_TOKEN,
     maxUsers: MAX_USERS,
+    ai: ai,
   });
 
   /* 每小时清理过期会话 */
@@ -231,6 +245,7 @@ async function main() {
     console.log("  数据目录  " + DATA_DIR);
     console.log("  发布接口  " + (ADMIN_TOKEN ? "已开启" : "已关闭（未设置 ADMIN_TOKEN）"));
     console.log("  账号上限  " + (MAX_USERS > 0 ? MAX_USERS : "不限"));
+    console.log("  AI 助教   " + (ai.ready ? "已开启（模型 " + ai.model + "）" : "未配置密钥，已关闭"));
   });
 }
 

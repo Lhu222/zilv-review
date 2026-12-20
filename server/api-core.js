@@ -14,6 +14,7 @@
  *   cfg.adminToken   管理口令，空字符串表示管理接口关闭
  *   cfg.maxUsers     注册上限，0 表示不限
  *   cfg.gzip         可选，是否由核心自己压缩响应（常驻服务默认关，交给宿主）
+ *   cfg.ai           可选，AI 助教（ai-core.createAi 的返回值），不给则该接口回「未配置」
  */
 
 const crypto = require("node:crypto");
@@ -24,6 +25,10 @@ const MAX_STATE_BYTES = 1.5 * 1024 * 1024;      /* 单人进度上限 1.5MB */
 const MAX_BODY_BYTES = 2.5 * 1024 * 1024;       /* 请求体上限 2.5MB */
 const RL_WINDOW = 10 * 60 * 1000;
 const RL_LIMIT = 40;
+/* AI 单独计数：调用会消耗模型额度，阈值需低于普通接口 */
+const AI_WINDOW = 10 * 60 * 1000;
+const AI_LIMIT = 12;
+const AI_INPUT_MAX = 12 * 1024;
 
 const WELCOME_PAGE = [
   "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">",
@@ -114,9 +119,11 @@ function createApp(cfg) {
   const page = cfg.page;
   const ADMIN_TOKEN = String(cfg.adminToken || "");
   const MAX_USERS = cfg.maxUsers === undefined ? 200 : Number(cfg.maxUsers);
+  const AI = cfg.ai || null;
   const startedAt = Date.now();
 
   const buckets = new Map();
+  const aiBuckets = new Map();
 
   function clientIp(request) {
     return String(
@@ -136,6 +143,26 @@ function createApp(cfg) {
     arr.push(now);
     if (buckets.size > 5000) {
       for (const [k, v] of buckets) { if (!v.length || now - v[v.length - 1] > RL_WINDOW) buckets.delete(k); }
+    }
+    return false;
+  }
+
+  /* AI 调用按 IP + 账号双维度限流：额度是共享的，要防止单人刷爆 */
+  function aiRateLimited(request, me) {
+    const now = Date.now();
+    const keys = ["ip:" + clientIp(request)];
+    if (me) keys.push("uid:" + me.id);
+    let hit = false;
+    for (const k of keys) {
+      let arr = aiBuckets.get(k);
+      if (!arr) { arr = []; aiBuckets.set(k, arr); }
+      while (arr.length && now - arr[0] > AI_WINDOW) arr.shift();
+      if (arr.length >= AI_LIMIT) hit = true;
+    }
+    if (hit) return true;
+    for (const k of keys) aiBuckets.get(k).push(now);
+    if (aiBuckets.size > 5000) {
+      for (const [k, v] of aiBuckets) { if (!v.length || now - v[v.length - 1] > AI_WINDOW) aiBuckets.delete(k); }
     }
     return false;
   }
@@ -341,6 +368,68 @@ function createApp(cfg) {
     return replyJson(200, dump);
   }
 
+  /* ------------------------------ AI 助教 ------------------------------ */
+
+  async function apiAiConfig(me) {
+    if (!AI || !AI.ready) {
+      return replyJson(200, { ok: true, ready: false, hint: "服务端未配置 AI 密钥，AI 助教暂不可用" });
+    }
+    const d = AI.describe();
+    return replyJson(200, {
+      ok: true,
+      ready: true,
+      model: d.model,
+      limitPerWindow: AI_LIMIT,
+      windowSec: Math.round(AI_WINDOW / 1000),
+      user: me.name,
+    });
+  }
+
+  async function apiAiChat(request, me) {
+    if (!isFetchClient(request)) return replyJson(403, { error: "非法请求来源" });
+    if (!AI || !AI.ready) {
+      return replyJson(503, { error: "服务端未配置 AI 密钥，AI 助教暂不可用。请在部署环境添加 AI_API_KEY 后重新发布。" });
+    }
+
+    const buf = await readBody(request);
+    if (buf.length > AI_INPUT_MAX) return replyJson(413, { error: "发送内容过大，请精简后再问（上限 12KB）" });
+
+    let body;
+    try { body = JSON.parse(buf.toString("utf8") || "{}"); } catch (e) { return replyJson(400, { error: "请求内容不是合法 JSON" }); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return replyJson(400, { error: "请求内容必须是对象" });
+
+    const task = String(body.task || "");
+    if (["explain", "quiz", "diagnose", "cards"].indexOf(task) < 0) {
+      return replyJson(400, { error: "task 只能是 explain / quiz / diagnose / cards" });
+    }
+
+    /* 限流放在参数校验之后：格式不对的请求不会打到模型，不该占用额度 */
+    if (aiRateLimited(request, me)) {
+      return replyJson(429, { error: "AI 提问太频繁，请 " + Math.round(AI_WINDOW / 60000) + " 分钟后再试（每 " + Math.round(AI_WINDOW / 60000) + " 分钟限 " + AI_LIMIT + " 次）" });
+    }
+
+    let out;
+    try {
+      out = await AI.run(task, body.input || {});
+    } catch (e) {
+      const code = String((e && e.code) || "");
+      const msg = String((e && e.message) || "AI 调用失败");
+      /* 内部错误细节只写日志，不回吐给前端 */
+      if (code === "bad_task") return replyJson(400, { error: msg });
+      if (code === "timeout") return replyJson(504, { error: msg });
+      if (code === "upstream" && (e.status === 429 || e.status === 403)) return replyJson(429, { error: msg });
+      console.error("[ai]", code || "error", msg);
+      return replyJson(502, { error: msg });
+    }
+
+    return replyJson(200, {
+      ok: true,
+      task: task,
+      content: out.content,
+      usage: { prompt: out.promptTokens, completion: out.completionTokens },
+    });
+  }
+
   async function apiHealth(request) {
     let pub = { exists: false, bytes: 0 };
     try {
@@ -354,6 +443,8 @@ function createApp(cfg) {
       published: pub.exists,
       publishedBytes: pub.bytes,
       publishApi: !!ADMIN_TOKEN && !!page.writable,
+      aiReady: !!(AI && AI.ready),
+      aiModel: (AI && AI.ready) ? AI.model : "",
       maxUsers: MAX_USERS,
       node: process.version,
       uptimeSec: Math.round(Date.now() - startedAt) / 1000,
@@ -398,9 +489,12 @@ function createApp(cfg) {
       if (!me) return replyJson(401, { error: "未登录" });
       return await apiMe(me);
     }
+    /* 可用性探测放在登录判定之前：页面需要据此决定是否显示 AI 面板 */
+    if (p === "/api/ai/config" && method === "GET") return await apiAiConfig(me || { name: "" });
     if (!me) return replyJson(401, { error: "请先登录" });
     if (p === "/api/state" && method === "GET") return await apiGetState(me);
     if (p === "/api/state" && method === "PUT") return await apiPutState(request, me);
+    if (p === "/api/ai/chat" && method === "POST") return await apiAiChat(request, me);
 
     return reply(404, "not found");
   }

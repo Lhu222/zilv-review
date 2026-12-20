@@ -22,6 +22,8 @@ import { createRequire } from "node:module";
 globalThis.require = createRequire(import.meta.url);
 const core = (await import("../../server/api-core.js")).default;
 const storeMod = (await import("../../server/store.js")).default;
+const aiMod = await import("../../server/ai-core.js");
+const createAi = aiMod.createAi || (aiMod.default && aiMod.default.createAi);
 
 /* 页面在线状态探测：函数容器里没有静态目录的文件，
    所以回访站点根地址确认真实发布结果，并缓存 5 分钟，避免每次健康检查都抓一遍。 */
@@ -76,6 +78,12 @@ function boot() {
     booting = storeMod
       .createStore({ dataDir: process.env.LAMBDA_TMP_DIR || "/tmp" })
       .then(function (store) {
+        const ai = createAi ? createAi({
+          apiKey: process.env.AI_API_KEY || process.env.DASHSCOPE_API_KEY || "",
+          baseUrl: process.env.AI_BASE_URL || "",
+          model: process.env.AI_MODEL || "",
+          timeoutMs: process.env.AI_TIMEOUT_MS || "",
+        }) : null;
         return core.createApp({
           store: store,
           page: makePage(typeof fetch === "function" ? fetch : null),
@@ -84,6 +92,7 @@ function boot() {
             process.env.MAX_USERS === undefined
               ? 200
               : Number(process.env.MAX_USERS),
+          ai: ai,
         });
       })
       .catch(function (e) {

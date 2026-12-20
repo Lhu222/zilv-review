@@ -294,6 +294,25 @@ button{font-family:inherit}
   .count-main{text-align:left}
   .hero{align-items:flex-start}
 }
+
+/* SECTION: ai panel */
+.ai-body{margin-bottom:4px}
+.ai-body textarea{width:100%;min-height:120px;resize:vertical;background:var(--bg2);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13.5px;line-height:1.75;font-family:inherit}
+.ai-body textarea::placeholder{color:var(--txt3)}
+.ai-out{border:1px solid var(--line);border-radius:14px;background:var(--bg2);padding:14px;min-height:96px;font-size:14px;line-height:1.8;color:var(--txt);word-break:break-word;white-space:normal}
+.ai-out .ai-line{margin:0 0 .5rem}
+.ai-out .ai-line:last-child{margin-bottom:0}
+.ai-out .ai-h{font-weight:800;color:var(--accent);margin-top:.9rem}
+.ai-out .ai-h:first-child{margin-top:0}
+.ai-out .ai-code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:var(--txt2);background:rgba(255,255,255,.04);border-radius:8px;padding:.35rem .55rem;margin:.3rem 0;white-space:pre-wrap;word-break:break-all}
+.ai-out .ai-err{color:var(--danger);font-weight:700}
+.ai-out .ai-dim{color:var(--txt3);font-size:12.5px;margin-top:.7rem}
+.ai-load{display:flex;align-items:center;gap:9px;color:var(--txt2);font-size:13.5px}
+.ai-spin{width:15px;height:15px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:aiSpin .8s linear infinite}
+@keyframes aiSpin{to{transform:rotate(360deg)}}
+.ai-off{border:1px dashed var(--line);border-radius:12px;padding:12px 13px;background:rgba(239,91,91,.07);color:var(--txt2);font-size:13px;line-height:1.7}
+.ai-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:.75rem}
+@media (prefers-reduced-motion:reduce){.ai-spin{animation-duration:2.4s}}
 </style>
 </head>
 <body>
@@ -389,6 +408,7 @@ button{font-family:inherit}
     <a href="#planPanel">复习计划</a>
     <a href="#quizPanel">自行检测</a>
     <a href="#kpPanel">知识点背诵</a>
+    <a href="#aiPanel">AI 助教</a>
     <a href="#bankPanel">题库与导入</a>
     <a href="#examPanel">考试安排</a>
     <a href="#habitPanel">自律打卡</a>
@@ -456,6 +476,115 @@ button{font-family:inherit}
     <div class="bar" style="margin-bottom:14px"><i id="kpBar" style="width:0%"></i></div>
     <div id="kpRecite"></div>
     <div id="kpList"></div>
+  </section>
+
+  <!-- SECTION: ai -->
+  <section class="panel" style="margin-top:16px" id="aiPanel">
+    <h2><span class="dot" style="background:#7be0c8;box-shadow:0 0 0 4px rgba(123,224,200,.16)"></span>AI 助教</h2>
+    <div class="fmt" id="aiNote">正在检查 AI 服务…</div>
+    <div class="filters" id="aiTabs" style="margin-bottom:12px"></div>
+
+    <!-- 能力一：错题讲解与答疑 -->
+    <div class="ai-body" data-tab="explain" style="display:none">
+      <div class="bank-tools">
+        <div class="field" style="flex:1 1 200px">
+          <label for="aiQPick">选择一道错题（或留空自己写）</label>
+          <select id="aiQPick"></select>
+        </div>
+        <button class="btn small ghost" id="aiQFill">填入这道题</button>
+      </div>
+      <textarea id="aiQText" placeholder="把想问的题目、卡住的地方写在这里。例如：这道题为什么选 B 不选 C，我在哪一步想错了？"></textarea>
+      <div class="bank-tools" style="margin-top:10px">
+        <button class="btn small primary" id="aiExplainBtn">讲解这道题</button>
+        <span class="small" id="aiExplainTip"></span>
+      </div>
+    </div>
+
+    <!-- 能力二：按知识点自动出题 -->
+    <div class="ai-body" data-tab="quiz" style="display:none">
+      <div class="bank-tools">
+        <div class="field" style="flex:1 1 180px">
+          <label for="aiKpPick">用哪个知识点出题</label>
+          <select id="aiKpPick"></select>
+        </div>
+        <div class="field" style="flex:0 1 110px">
+          <label for="aiQCount">题量</label>
+          <select id="aiQCount">
+            <option value="3">3 题</option>
+            <option value="5" selected>5 题</option>
+            <option value="8">8 题</option>
+          </select>
+        </div>
+        <div class="field" style="flex:0 1 150px">
+          <label for="aiQType">题型</label>
+          <select id="aiQType">
+            <option value="mc,tf" selected>选择 + 判断</option>
+            <option value="mc">仅选择题</option>
+            <option value="tf">仅判断题</option>
+            <option value="qa">仅问答题</option>
+          </select>
+        </div>
+      </div>
+      <textarea id="aiExtraText" placeholder="可选：补充教材原文、老师划的重点，或直接指定科目名。留空则用上面选中的知识点内容。"></textarea>
+      <div class="bank-tools" style="margin-top:10px">
+        <div class="field" style="flex:0 1 170px">
+          <label for="aiNewSubject">生成的题归入哪科</label>
+          <select id="aiNewSubject"></select>
+        </div>
+        <button class="btn small primary" id="aiQuizBtn">生成题目</button>
+        <button class="btn small" id="aiQuizAddBtn" style="display:none">加入题库</button>
+      </div>
+      <div class="small" id="aiQuizMsg" style="margin-top:8px"></div>
+    </div>
+
+    <!-- 能力三：复习进度诊断 -->
+    <div class="ai-body" data-tab="diagnose" style="display:none">
+      <div class="fmt">
+        点击下方按钮，会把你当前的<b>计划完成数、错题、知识点掌握度、题库量、模考轮次、专注时长</b>等汇总发给 AI，
+        换回一份「结论 + 数据解读 + 未来 3 天安排 + 要警惕的坑」的诊断建议。<br>
+        汇总内容只包含学习数据，不含登录口令。
+      </div>
+      <div class="bank-tools">
+        <button class="btn small primary" id="aiDiagBtn">诊断我的复习进度</button>
+        <button class="btn small ghost" id="aiDiagCopy" style="display:none">复制诊断结果</button>
+      </div>
+    </div>
+
+    <!-- 能力四：资料转背诵卡片 -->
+    <div class="ai-body" data-tab="cards" style="display:none">
+      <div class="fmt">
+        把教材段落、老师课件、笔记拍照后识别出的文字直接粘贴进来，AI 会拆成
+        <code>科目|名称|内容</code> 格式的背诵卡片，确认后可一键写入「知识点背诵」。<br>
+        单次建议不超过 6000 字，超长请分几次。
+      </div>
+      <textarea id="aiRawText" placeholder="粘贴资料原文，例如：进程是操作系统进行资源分配和调度的基本单位，线程是 CPU 调度的基本单位……"></textarea>
+      <div class="bank-tools" style="margin-top:10px">
+        <div class="field" style="flex:0 1 170px">
+          <label for="aiCardSubject">这批卡片归入哪科</label>
+          <select id="aiCardSubject"></select>
+        </div>
+        <div class="field" style="flex:0 1 110px">
+          <label for="aiCardCount">条数上限</label>
+          <select id="aiCardCount">
+            <option value="6">6 条</option>
+            <option value="10" selected>10 条</option>
+            <option value="15">15 条</option>
+            <option value="20">20 条</option>
+          </select>
+        </div>
+        <button class="btn small primary" id="aiCardsBtn">拆成背诵卡片</button>
+        <button class="btn small" id="aiCardsAddBtn" style="display:none">写入知识点</button>
+      </div>
+      <div class="small" id="aiCardsMsg" style="margin-top:8px"></div>
+    </div>
+
+    <div class="sec-title" style="margin-top:16px">AI 回答</div>
+    <div class="ai-out" id="aiOut"><div class="small">还没有内容。选一个能力，点按钮即可。</div></div>
+    <div class="footer-tools">
+      <button class="btn small ghost" id="aiCopyBtn">复制回答</button>
+      <button class="btn small ghost" id="aiClearBtn">清空回答</button>
+    </div>
+    <p class="small" style="margin:10px 0 0">AI 生成内容可能有错，尤其公式、年份、法条、结论，请以教材和老师为准。提问额度由服务端限流保护，避免超额扣费。</p>
   </section>
 
   <!-- SECTION: bank -->
@@ -1699,6 +1828,7 @@ function renderAll(){
   renderHero(); renderStats(); renderToday(); drawTimer(); renderTimeline();
   renderFilters(); renderTasks(); renderExams(); renderMastery(); renderHabits();
   renderKnowledge(); renderBank(); renderQuizControls(); renderWrong(); renderTrend();
+  renderAiPanel();
 }
 $("kpAddBtn").onclick = addKP;
 $("kpImportBtn").onclick = importKP;
@@ -1771,6 +1901,401 @@ $("clearDoneBtn").onclick = function(){
 $("exportBtn").onclick = exportProgress;
 $("resetAllBtn").onclick = resetAll;
 $("quoteBtn").onclick = function(){ qi++; renderQuote(); };
+
+/* SECTION: ai assistant */
+/* 说明：所有发往 AI 的内容都经过同源 /api/ai/chat，密钥只存在于服务端，
+   页面拿不到也不需要拿到模型服务的任何凭据。渲染 AI 文本一律用 textContent，
+   避免模型返回的内容被当成 HTML 执行。 */
+var AI_ = {
+  probed: false,
+  ready: false,
+  model: "",
+  busy: false,
+  tab: "explain",
+  last: "",
+  lastTask: "",
+  quizRaw: "",
+  cardsRaw: ""
+};
+var AI_TABS = [
+  ["explain", "错题讲解"],
+  ["quiz", "自动出题"],
+  ["diagnose", "进度诊断"],
+  ["cards", "资料转卡片"]
+];
+
+function aiNoteSet(text){
+  var n = $("aiNote");
+  if(n){ txt(n, text); }
+}
+function aiProbe(){
+  if(AI_.ready) return;
+  clFetch("/api/ai/config", { method:"GET", credentials:"same-origin" }).then(function(res){
+    AI_.probed = true;
+    if(res.status === 404){ aiNoteSet("当前云端版本不含 AI 接口，需要重新发布服务端后才能使用 AI 助教。"); aiSetOff(); return; }
+    if(res.status === 401){ aiNoteSet("登录后查看 AI 助教。请先在上方「云端同步」里登录账号。"); aiSetOff(); return; }
+    var b = res.body;
+    if(!b || !b.ok){ aiNoteSet("AI 服务状态读取失败，稍后再试。"); aiSetOff(); return; }
+    if(!b.ready){ aiNoteSet("AI 助教尚未开通：服务端还没配置模型密钥。开通方法见随包文档《AI助手接入说明》。"); aiSetOff(); return; }
+    AI_.ready = true;
+    AI_.model = b.model || "";
+    aiNoteSet("已接入 " + (b.model || "模型服务") + "。每 " + Math.round((b.windowSec || 600) / 60) + " 分钟最多 " + (b.limitPerWindow || 12) + " 次；回答由模型生成，请以教材和老师要求为准。");
+    var off = $("aiPanel").querySelector(".ai-off");
+    if(off){ off.parentNode.removeChild(off); }
+  }).catch(function(){
+    AI_.probed = true;
+    aiNoteSet("暂时连不上服务端，无法确认 AI 是否可用。请确认已登录并连上云端后再试。");
+    aiSetOff();
+  });
+}
+function aiSetOff(){
+  AI_.ready = false;
+  var host = $("aiPanel");
+  if(!host || host.querySelector(".ai-off")) return;
+  var box = el("div", "ai-off");
+  box.textContent = "AI 助教目前不可用，其余功能（计划、知识点、题库、自行检测、云端同步）不受影响。";
+  host.insertBefore(box, host.querySelector(".sec-title"));
+}
+
+function aiShowTab(key){
+  AI_.tab = key;
+  var bodies = $("aiPanel").querySelectorAll(".ai-body");
+  for(var i = 0; i < bodies.length; i++){
+    bodies[i].style.display = (bodies[i].dataset.tab === key) ? "" : "none";
+  }
+  var chips = $("aiTabs").querySelectorAll(".chip");
+  for(var j = 0; j < chips.length; j++){
+    chips[j].dataset.on = (chips[j].dataset.k === key) ? "1" : "0";
+  }
+}
+function renderAiTabs(){
+  var host = $("aiTabs");
+  host.innerHTML = "";
+  AI_TABS.forEach(function(pair){
+    var b = el("button", "chip");
+    b.dataset.k = pair[0];
+    b.dataset.on = (AI_.tab === pair[0]) ? "1" : "0";
+    b.textContent = pair[1];
+    b.onclick = function(){ aiShowTab(pair[0]); };
+    host.appendChild(b);
+  });
+}
+
+function aiFillSelect(node, list, placeholder){
+  if(!node) return;
+  var keep = node.value;
+  node.innerHTML = "";
+  if(placeholder){
+    var p = el("option"); p.value = ""; p.textContent = placeholder; node.appendChild(p);
+  }
+  list.forEach(function(item){
+    var o = el("option"); o.value = item[0]; o.textContent = item[1]; node.appendChild(o);
+  });
+  if(keep){ node.value = keep; if(!node.value && node.options.length){ node.value = node.options[0].value; } }
+}
+
+function renderAiPanel(){
+  var host = $("aiPanel");
+  if(!host) return;
+  if(!$("aiTabs").childNodes.length){ renderAiTabs(); aiShowTab(AI_.tab); }
+
+  /* 答疑：错题优先，其次题库 */
+  var wrongIds = Object.keys(state.wrong).sort(function(a, b){ return state.wrong[b].count - state.wrong[a].count; });
+  var g1 = [["", "— 不使用，我自己写 —"]].concat(wrongIds.map(function(id){
+    var w = state.wrong[id] || {};
+    return ["w:" + id, "错题 · " + (w.subject || "未分类") + " · " + String(w.stem || "（无题干）").slice(0, 22) + " ×" + (w.count || 1)];
+  }));
+  var g2 = state.bank.slice(-60).reverse().map(function(q, i){
+    return ["b:" + q.id, "题库 · " + (q.subject || "未分类") + " · " + String(q.stem || "").slice(0, 22)];
+  });
+  var pick = $("aiQPick"), keepPick = pick.value;
+  pick.innerHTML = "";
+  [[ "错题本与题库", g1.concat(g2) ]].forEach(function(group){
+    var og = el("optgroup"); og.label = group[0];
+    group[1].forEach(function(item){
+      var o = el("option"); o.value = item[0]; o.textContent = item[1]; og.appendChild(o);
+    });
+    pick.appendChild(og);
+  });
+  if(keepPick){ pick.value = keepPick; }
+  $("aiQFill").disabled = !pick.value;
+
+  /* 出题：知识点 */
+  aiFillSelect($("aiKpPick"), state.kps.map(function(k){
+    return [k.id, (k.subject || "未分类") + " · " + k.name + (k.s === 2 ? "（已掌握）" : k.s === 1 ? "（模糊）" : "（未背）")];
+  }), state.kps.length ? "— 选择一个知识点 —" : "（知识点库为空）");
+  aiFillSelect($("aiNewSubject"), allSubjects(true).map(function(s){ return [s, s]; }), "");
+  aiFillSelect($("aiCardSubject"), allSubjects(true).map(function(s){ return [s, s]; }), "");
+
+  var noKp = !state.kps.length;
+  $("aiQuizBtn").disabled = noKp && !$("aiExtraText").value.trim();
+  $("aiKpPick").disabled = noKp;
+}
+
+function aiFindQuestion(){
+  var v = $("aiQPick").value;
+  if(!v) return null;
+  var kind = v.slice(0, 1), id = v.slice(2);
+  if(kind === "w"){ return state.wrong[id] || null; }
+  for(var i = 0; i < state.bank.length; i++){ if(state.bank[i].id === id) return state.bank[i]; }
+  return null;
+}
+function aiQuestionText(q){
+  if(!q) return "";
+  var out = [];
+  if(q.subject) out.push("科目：" + q.subject);
+  if(q.type) out.push("题型：" + (TYPES[q.type] || q.type));
+  out.push("题干：" + (q.stem || ""));
+  if(q.options && q.options.length) out.push("选项：" + q.options.join("  "));
+  if(q.answer) out.push("标准答案：" + q.answer);
+  if(q.expl) out.push("已有解析：" + q.expl);
+  if(q.count) out.push("这道题我错了 " + q.count + " 次");
+  return out.join("\n");
+}
+
+function aiOutClear(){
+  var host = $("aiOut");
+  host.innerHTML = "";
+  return host;
+}
+function aiLoading(label){
+  var host = aiOutClear();
+  var wrap = el("div", "ai-load");
+  var sp = el("i", "ai-spin");
+  var tx = el("span"); txt(tx, label || "AI 正在思考，请稍候…");
+  wrap.appendChild(sp); wrap.appendChild(tx);
+  host.appendChild(wrap);
+}
+function aiRenderText(text, task){
+  var host = aiOutClear();
+  String(text || "").split(/\r?\n/).forEach(function(line){
+    var s = line.replace(/\s+$/, "");
+    if(!s.trim()){ return; }
+    var n;
+    if(/^【.+】/.test(s.trim())){ n = el("div", "ai-h"); }
+    else if(task === "quiz"){ n = el("div", "ai-code"); }
+    else if(/^\s{2,}|^[1-9][\.、]/.test(s)){ n = el("div", "ai-line"); }
+    else { n = el("div", "ai-line"); }
+    n.textContent = s;
+    host.appendChild(n);
+  });
+  if(!host.childNodes.length){
+    var e = el("div", "ai-err"); e.textContent = "模型没有返回内容，请重试或换个问法。";
+    host.appendChild(e);
+  }
+}
+function aiAppendMeta(extra){
+  var host = $("aiOut");
+  var d = el("div", "ai-dim");
+  d.textContent = (AI_.model ? "模型 " + AI_.model + " · " : "") + extra;
+  host.appendChild(d);
+}
+function aiSetBusy(on){
+  AI_.busy = on;
+  ["aiExplainBtn", "aiQuizBtn", "aiDiagBtn", "aiCardsBtn"].forEach(function(id){
+    var n = $(id);
+    if(n){ n.disabled = on; }
+  });
+  if(!on){ renderAiPanel(); }
+}
+
+function aiAsk(task, input, label, onDone){
+  if(AI_.busy) return;
+  if(!CL.linked){ toast("请先在上方「云端同步」登录账号"); aiNoteSet("AI 助教需要登录后使用，请在上方登录账号。"); return; }
+  if(!AI_.ready){ aiProbe(); toast("AI 服务尚未开通"); return; }
+  aiLoading(label);
+  aiSetBusy(true);
+  var t0 = Date.now();
+  clFetch("/api/ai/chat", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json", "X-Requested-With": "zilv" },
+    body: JSON.stringify({ task: task, input: input })
+  }).then(function(res){
+    aiSetBusy(false);
+    var b = res.body || {};
+    if(res.status === 429){
+      var host = aiOutClear();
+      var e = el("div", "ai-err"); e.textContent = b.error || "AI 提问太频繁，请稍后再试。";
+      host.appendChild(e);
+      toast("频率已达上限，稍后再试");
+      return;
+    }
+    if(!b.ok){
+      var host2 = aiOutClear();
+      var e2 = el("div", "ai-err"); e2.textContent = "（" + res.status + "）" + (b.error || "请求失败，请稍后重试");
+      host2.appendChild(e2);
+      toast("AI 调用失败");
+      return;
+    }
+    AI_.last = b.content || "";
+    AI_.lastTask = task;
+    aiRenderText(AI_.last, task);
+    var u = b.usage || {};
+    aiAppendMeta("用时 " + ((Date.now() - t0) / 1000).toFixed(1) + " 秒" + (u.prompt ? " · 输入约 " + u.prompt + " 字" : "") + (u.completion ? " · 输出约 " + u.completion + " 字" : ""));
+    if(onDone){ onDone(AI_.last); }
+  }).catch(function(){
+    aiSetBusy(false);
+    var host3 = aiOutClear();
+    var e3 = el("div", "ai-err"); e3.textContent = "网络中断，请求没有完成。请确认还连在服务端上，然后重试。";
+    host3.appendChild(e3);
+    toast("AI 请求失败");
+  });
+}
+
+/* 能力一：错题讲解与答疑 */
+$("aiQPick").onchange = function(){
+  $("aiQFill").disabled = !$("aiQPick").value;
+};
+$("aiQFill").onclick = function(){
+  var q = aiFindQuestion();
+  if(!q){ toast("先选一道题"); return; }
+  var box = $("aiQText");
+  var prev = box.value.trim();
+  box.value = aiQuestionText(q) + (prev ? "\n\n我的疑问：" + prev : "");
+  $("aiQPick").value = "";
+  $("aiQFill").disabled = true;
+  renderAiPanel();
+  box.focus();
+};
+$("aiExplainBtn").onclick = function(){
+  var q = $("aiQText").value.trim();
+  if(!q){ toast("先把题目或疑问写出来"); $("aiQText").focus(); return; }
+  $("aiExplainTip").textContent = "";
+  aiAsk("explain", { question: q, ask: "请帮我讲懂这道题，并指出我可能卡在哪一步。" }, "正在讲解这道题…", function(){
+    $("aiExplainTip").textContent = "看懂后可以把同类题再加进题库练手";
+  });
+};
+
+/* 能力二：按知识点自动出题 */
+function aiQuizMaterial(){
+  var kid = $("aiKpPick").value;
+  var kp = null;
+  for(var i = 0; i < state.kps.length; i++){ if(state.kps[i].id === kid){ kp = state.kps[i]; break; } }
+  var extra = $("aiExtraText").value.trim();
+  var parts = [];
+  if(kp){
+    parts.push("科目：" + (kp.subject || "未分类"));
+    parts.push("知识点：" + kp.name);
+    if(kp.desc) parts.push("内容：\n" + kp.desc);
+  }
+  if(extra) parts.push("补充材料：\n" + extra);
+  return parts.join("\n\n");
+}
+$("aiExtraText").oninput = function(){
+  renderAiPanel();
+};
+$("aiQuizBtn").onclick = function(){
+  var mat = aiQuizMaterial();
+  if(!mat){ toast("先选知识点，或粘贴补充材料"); return; }
+  AI_.quizRaw = "";
+  $("aiQuizAddBtn").style.display = "none";
+  $("aiQuizMsg").textContent = "";
+  aiAsk("quiz", { material: mat, count: Number($("aiQCount").value) || 5, types: String($("aiQType").value || "mc,tf").split(",") }, "正在按知识点出题…", function(text){
+    AI_.quizRaw = text;
+    $("aiQuizAddBtn").style.display = "";
+    $("aiQuizMsg").textContent = "题目已生成。确认无误后点「加入题库」，会自动导入并可在「自行检测」里练。";
+  });
+};
+$("aiQuizAddBtn").onclick = function(){
+  if(!AI_.quizRaw){ toast("还没有生成题目"); return; }
+  var r = parseQuestions(AI_.quizRaw, $("aiNewSubject").value || "其他");
+  if(r.ok){ save(); renderBank(); renderQuizControls(); renderStats(); renderAiPanel(); }
+  $("aiQuizMsg").textContent = "已加入 " + r.ok + " 题" + (r.errs.length ? "；" + r.errs.length + " 行格式不符已跳过：" + r.errs.slice(0, 2).join(" / ") : "") + "。去「自行检测」开始练。";
+  if(r.ok){ toast("已加入题库 " + r.ok + " 题"); } else { toast("一行都没解析成功，可手动调整文本再导入"); }
+  AI_.quizRaw = "";
+  $("aiQuizAddBtn").style.display = "none";
+};
+
+/* 能力三：复习进度诊断 */
+function progressLines(){
+  var td = todayStr(), list = allTasks();
+  var lines = ["期末自律复习进度 · " + td, ""];
+  var done = 0;
+  list.forEach(function(t){
+    if(state.done[t.id]) done++;
+    lines.push((state.done[t.id] ? "[x] " : "[ ] ") + t.date + " " + t.subject + " — " + t.content);
+  });
+  var todayTasks = tasksOfDay(td);
+  lines.push("");
+  lines.push("完成 " + done + " / " + list.length + " 项；今日专注 " + state.focus.mins + " 分钟；连续打卡 " + state.streak.count + " 天。");
+  var kpM = state.kps.filter(function(k){ return k.s === 2; }).length;
+  lines.push("知识点：已掌握 " + kpM + " / " + state.kps.length + "；模糊 " + state.kps.filter(function(k){ return k.s === 1; }).length + "；未背 " + state.kps.filter(function(k){ return k.s === 0; }).length + "。");
+  var lr = state.results.length ? state.results[state.results.length - 1] : null;
+  lines.push("题库 " + state.bank.length + " 题，累计检测 " + state.results.length + " 轮" + (lr ? ("，最近一轮 " + lr.title + " " + lr.right + "/" + lr.total + " = " + lr.pct + "%") : "") + "；待重练错题 " + Object.keys(state.wrong).length + " 题。");
+  var weak = Object.keys(state.wrong).sort(function(a, b){ return state.wrong[b].count - state.wrong[a].count; }).slice(0, 3).map(function(id){
+    var w = state.wrong[id]; return (w.subject || "") + "·" + (w.stem || "").slice(0, 14) + "×" + w.count;
+  });
+  lines.push("薄弱点（错得最多）：" + (weak.length ? weak.join("；") : "暂无"));
+  lines.push("今日微习惯：" + HABITS.filter(function(h, i){ return habitsOfToday().indexOf(i) >= 0; }).join("、"));
+  todayTasks.forEach(function(t){ lines.push("今日任务：" + t.subject + " " + t.content); });
+  return lines;
+}
+$("aiDiagBtn").onclick = function(){
+  var snap = progressLines().join("\n");
+  $("aiDiagCopy").style.display = "none";
+  aiAsk("diagnose", { snapshot: snap }, "正在读你的进度数据…", function(){
+    $("aiDiagCopy").style.display = "";
+  });
+};
+$("aiDiagCopy").onclick = function(){ if(AI_.last){ copyText(AI_.last, "诊断建议"); } };
+
+/* 能力四：资料转背诵卡片 */
+$("aiCardsBtn").onclick = function(){
+  var raw = $("aiRawText").value.trim();
+  if(!raw){ toast("先粘贴资料原文"); $("aiRawText").focus(); return; }
+  AI_.cardsRaw = "";
+  $("aiCardsAddBtn").style.display = "none";
+  $("aiCardsMsg").textContent = "";
+  aiAsk("cards", { raw: raw, subject: $("aiCardSubject").value || "其他", count: Number($("aiCardCount").value) || 10 }, "正在把资料拆成卡片…", function(text){
+    AI_.cardsRaw = text;
+    $("aiCardsAddBtn").style.display = "";
+    $("aiCardsMsg").textContent = "卡片已生成。确认内容没问题再点「写入知识点」，会进入背诵清单。";
+  });
+};
+$("aiCardsAddBtn").onclick = function(){
+  if(!AI_.cardsRaw){ toast("还没有生成卡片"); return; }
+  var subj = $("aiCardSubject").value || "其他";
+  var ok = 0, bad = 0;
+  AI_.cardsRaw.split(/\r?\n/).forEach(function(line, i){
+    var p = line.trim();
+    if(!p || /^[#>|]/.test(p) || /^[-=—*\s]+$/.test(p)) return;
+    p = p.replace(/^\d+\s*[\.、\)]\s*/, "");
+    var parts = p.split(/[|｜]/).map(function(x){ return x.trim(); }).filter(function(x){ return x !== ""; });
+    if(parts.length < 2){ bad++; return; }
+    /* 三段：科目|名称|内容；两段：名称|内容，科目取下拉值 */
+    var three = parts.length >= 3;
+    var subject = three ? parts[0] : subj;
+    var name = three ? parts[1] : parts[0];
+    var desc = three ? parts.slice(2).join(" ") : parts[1];
+    if(!name || !desc){ bad++; return; }
+    state.kps.push({ id: "kp" + Date.now() + "_ai" + i, subject: subject, name: name.slice(0, 40), desc: desc, note: "AI 整理", s: 0 });
+    ok++;
+  });
+  if(ok){ save(); renderKnowledge(); renderStats(); renderAiPanel(); }
+  $("aiCardsMsg").textContent = "已写入 " + ok + " 条" + (bad ? "，" + bad + " 行格式不符已跳过" : "") + "。可在「知识点背诵」里改掌握度。";
+  toast(ok ? "已写入知识点 " + ok + " 条" : "格式不符，未写入");
+  AI_.cardsRaw = "";
+  $("aiCardsAddBtn").style.display = "none";
+};
+
+$("aiCopyBtn").onclick = function(){
+  if(!AI_.last){ toast("还没有可复制的回答"); return; }
+  copyText(AI_.last, "AI 回答");
+};
+$("aiClearBtn").onclick = function(){
+  AI_.last = "";
+  AI_.quizRaw = "";
+  AI_.cardsRaw = "";
+  $("aiQuizAddBtn").style.display = "none";
+  $("aiCardsAddBtn").style.display = "none";
+  var host = aiOutClear();
+  var s = el("div", "small"); s.textContent = "已清空。选一个能力，点按钮即可。";
+  host.appendChild(s);
+};
+
+renderAiTabs();
+aiShowTab(AI_.tab);
 
 document.documentElement.dataset.theme = state.theme === "light" ? "light" : "dark";
 $("themeBtn").textContent = state.theme === "light" ? "切换深色" : "切换浅色";
@@ -2025,6 +2550,7 @@ function clAfterAuth(name){
   $("clAuthMask").dataset.show = "0";
   $("clName").value = ""; $("clPw").value = ""; $("clPw2").value = "";
   clShowLogin(false); clShowUser(true);
+  aiProbe();                        /* 登录后才能读到 AI 配置，这里重新探测一次 */
   clSetStatus("busy", "正在读取云端记录…");
   clFetch("/api/state", { method:"GET", credentials:"same-origin" }).then(function(res){
     if(res.status !== 200 || !res.body || !res.body.ok){
@@ -2128,14 +2654,19 @@ function clBoot(){
     clShowLogin(false);
     var tip = $("clStatus");
     if(tip){ tip.title = "要接入服务器，请通过服务器地址打开本页面"; }
+    aiNoteSet("本机模式下无法使用 AI 助教：请求需要经过云端服务转发。请通过服务器地址打开本页面并登录。");
+    aiSetOff();
     return;
   }
   clFetch("/api/health", { method:"GET" }).then(function(res){
     if(res.status !== 200 || !res.body || !res.body.ok){
       clSetStatus("local", "本机模式 · 未检测到云端服务");
       clShowLogin(false);
+      aiNoteSet("未检测到云端服务，AI 助教暂不可用。请通过服务器地址打开本页面。");
+      aiSetOff();
       return;
     }
+    aiProbe();
     clFetch("/api/me", { method:"GET", credentials:"same-origin" }).then(function(r2){
       if(r2.status === 200 && r2.body && r2.body.ok){
         CL.user = r2.body.name;

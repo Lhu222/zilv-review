@@ -20,5 +20,12 @@ services:
         sync: false
       - key: MAX_USERS
         value: "200"
+      # 下面三项用于页面里的「AI 助教」。不填 AI_API_KEY 则 AI 助教自动关闭，其余功能照常。
+      - key: AI_API_KEY        # ← 填你自己创建的模型服务密钥，不要写进仓库
+        sync: false
+      - key: AI_MODEL          # ← 模型标识，例如 qwen-plus；留空则用代码里的默认值
+        sync: false
+      - key: AI_BASE_URL       # ← 仅当密钥不属于默认地域时填写，留空即默认地址
+        sync: false
     healthCheckPath: /api/health
     # 说明：不配置 disk，因为数据已在 Neon，容器本地目录只用于临时文件。
