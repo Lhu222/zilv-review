@@ -234,16 +234,99 @@ button{font-family:inherit}
 }
 .toast[data-show="1"]{opacity:1;transform:translateX(-50%) translateY(0)}
 
+/* SECTION: cloud css */
+.cloud-bar{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;
+  padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--card2);
+}
+.cloud-dot{width:8px;height:8px;border-radius:50%;background:var(--txt3);flex:0 0 auto;transition:background .2s}
+.cloud-dot[data-s="on"]{background:var(--good)}
+.cloud-dot[data-s="busy"]{background:var(--accent);animation:clPulse 1s ease-in-out infinite}
+.cloud-dot[data-s="off"]{background:var(--danger)}
+.cloud-dot[data-s="local"]{background:var(--txt3)}
+@keyframes clPulse{0%,100%{opacity:1}50%{opacity:.25}}
+.cloud-txt{font-size:12.5px;color:var(--txt2);white-space:nowrap}
+.cloud-user{font-size:12.5px;font-weight:700;color:var(--txt)}
+.cl-input{
+  background:var(--card2);border:1px solid var(--line);color:var(--txt);
+  padding:9px 11px;border-radius:10px;font-size:13.5px;font-family:inherit;width:100%;
+}
+.cl-input:focus{outline:none;border-color:var(--accent)}
+.cl-btn{
+  background:var(--card2);border:1px solid var(--line);color:var(--txt);cursor:pointer;
+  padding:7px 12px;border-radius:10px;font-size:12.5px;font-family:inherit;font-weight:600;
+  transition:border-color .2s ease,color .2s ease;white-space:nowrap;
+}
+.cl-btn:hover{border-color:var(--accent);color:var(--accent2)}
+.cl-btn[data-primary="1"]{background:var(--accent);color:#231500;border-color:var(--accent);font-weight:700}
+.cl-mask{
+  position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:20px;
+  background:rgba(8,10,16,.76);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);overflow:auto;
+}
+.cl-mask[data-show="1"]{display:flex}
+.cl-card{
+  width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:24px 22px;box-shadow:var(--shadow);margin:auto;
+}
+.cl-card h3{margin:0 0 4px;font-size:18px}
+.cl-card p.sub{margin:0 0 18px;font-size:12.5px;color:var(--txt2);line-height:1.7}
+.cl-field{margin-bottom:12px}
+.cl-field label{display:block;font-size:12px;color:var(--txt2);margin-bottom:5px;font-weight:600}
+.cl-tabs{display:flex;gap:6px;margin-bottom:18px;background:var(--card2);padding:4px;border-radius:12px}
+.cl-tab{
+  flex:1;text-align:center;padding:8px 0;border-radius:9px;font-size:13px;cursor:pointer;
+  color:var(--txt2);font-weight:600;transition:background .2s ease,color .2s ease;user-select:none;
+}
+.cl-tab[data-on="1"]{background:var(--accent);color:#231500}
+.cl-err{font-size:12.5px;color:var(--danger);min-height:18px;margin:2px 0 12px;line-height:1.6}
+.cl-tip{font-size:12.5px;color:var(--good);min-height:18px;margin:2px 0 12px;line-height:1.6}
+.cl-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cl-sep{height:1px;background:var(--line);margin:16px 0}
+.cl-merge{font-size:12.5px;line-height:1.75;color:var(--txt2);margin:0 0 16px}
+.cl-merge b{color:var(--txt)}
+
+@media (max-width:820px){
+  .cl-card{padding:20px 16px}
+  .cloud-bar{justify-content:flex-start}
+}
 @media (max-width:820px){
   .today{grid-template-columns:minmax(0,1fr)}
   .count-main{text-align:left}
   .hero{align-items:flex-start}
 }
 
+/* SECTION: ai panel */
+.ai-body{margin-bottom:4px}
+.ai-body textarea{width:100%;min-height:120px;resize:vertical;background:var(--bg2);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13.5px;line-height:1.75;font-family:inherit}
+.ai-body textarea::placeholder{color:var(--txt3)}
+.ai-out{border:1px solid var(--line);border-radius:14px;background:var(--bg2);padding:14px;min-height:96px;font-size:14px;line-height:1.8;color:var(--txt);word-break:break-word;white-space:normal}
+.ai-out .ai-line{margin:0 0 .5rem}
+.ai-out .ai-line:last-child{margin-bottom:0}
+.ai-out .ai-h{font-weight:800;color:var(--accent);margin-top:.9rem}
+.ai-out .ai-h:first-child{margin-top:0}
+.ai-out .ai-code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:var(--txt2);background:rgba(255,255,255,.04);border-radius:8px;padding:.35rem .55rem;margin:.3rem 0;white-space:pre-wrap;word-break:break-all}
+.ai-out .ai-err{color:var(--danger);font-weight:700}
+.ai-out .ai-dim{color:var(--txt3);font-size:12.5px;margin-top:.7rem}
+.ai-load{display:flex;align-items:center;gap:9px;color:var(--txt2);font-size:13.5px}
+.ai-spin{width:15px;height:15px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:aiSpin .8s linear infinite}
+@keyframes aiSpin{to{transform:rotate(360deg)}}
+.ai-off{border:1px dashed var(--line);border-radius:12px;padding:12px 13px;background:rgba(239,91,91,.07);color:var(--txt2);font-size:13px;line-height:1.7}
+.ai-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:.75rem}
+@media (prefers-reduced-motion:reduce){.ai-spin{animation-duration:2.4s}}
 </style>
 </head>
 <body>
 <div class="wrap">
+
+  <!-- SECTION: cloud bar -->
+  <div class="cloud-bar" style="margin:0 0 14px">
+    <span class="cloud-dot" id="clDot" data-s="local"></span>
+    <span class="cloud-txt" id="clStatus">本机模式 · 数据仅存此浏览器</span>
+    <button class="cl-btn" id="clLoginBtn" style="display:none">登录云端</button>
+    <span class="cloud-user" id="clUser" style="display:none"></span>
+    <button class="cl-btn" id="clPullBtn" style="display:none">立即同步</button>
+    <button class="cl-btn" id="clLogoutBtn" style="display:none">退出</button>
+  </div>
 
   <!-- SECTION: hero -->
   <header class="hero">
@@ -255,7 +338,7 @@ button{font-family:inherit}
         <span class="badge" id="planBadge">复习周期 12/19 - 1/3</span>
         <span class="badge" id="examBadge">6 场考试 · 1/4 - 1/8</span>
       </div>
-      <p class="small" style="margin:6px 0 0">计划与考试数据来自《期末学习计划表》；知识点已按复习内容预置，题库可自行导入。所有记录仅保存在本机浏览器。</p>
+      <p class="small" style="margin:6px 0 0">计划与考试数据来自《期末学习计划表》；知识点已按复习内容预置，题库可自行导入。未登录时记录只存本机浏览器，登录后自动同步到服务器并多设备共用。</p>
     </div>
     <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-end">
       <button class="theme-btn" id="themeBtn">切换浅色</button>
@@ -325,6 +408,7 @@ button{font-family:inherit}
     <a href="#planPanel">复习计划</a>
     <a href="#quizPanel">自行检测</a>
     <a href="#kpPanel">知识点背诵</a>
+    <a href="#aiPanel">AI 助教</a>
     <a href="#bankPanel">题库与导入</a>
     <a href="#examPanel">考试安排</a>
     <a href="#habitPanel">自律打卡</a>
@@ -394,6 +478,115 @@ button{font-family:inherit}
     <div id="kpList"></div>
   </section>
 
+  <!-- SECTION: ai -->
+  <section class="panel" style="margin-top:16px" id="aiPanel">
+    <h2><span class="dot" style="background:#7be0c8;box-shadow:0 0 0 4px rgba(123,224,200,.16)"></span>AI 助教</h2>
+    <div class="fmt" id="aiNote">正在检查 AI 服务…</div>
+    <div class="filters" id="aiTabs" style="margin-bottom:12px"></div>
+
+    <!-- 能力一：错题讲解与答疑 -->
+    <div class="ai-body" data-tab="explain" style="display:none">
+      <div class="bank-tools">
+        <div class="field" style="flex:1 1 200px">
+          <label for="aiQPick">选择一道错题（或留空自己写）</label>
+          <select id="aiQPick"></select>
+        </div>
+        <button class="btn small ghost" id="aiQFill">填入这道题</button>
+      </div>
+      <textarea id="aiQText" placeholder="把想问的题目、卡住的地方写在这里。例如：这道题为什么选 B 不选 C，我在哪一步想错了？"></textarea>
+      <div class="bank-tools" style="margin-top:10px">
+        <button class="btn small primary" id="aiExplainBtn">讲解这道题</button>
+        <span class="small" id="aiExplainTip"></span>
+      </div>
+    </div>
+
+    <!-- 能力二：按知识点自动出题 -->
+    <div class="ai-body" data-tab="quiz" style="display:none">
+      <div class="bank-tools">
+        <div class="field" style="flex:1 1 180px">
+          <label for="aiKpPick">用哪个知识点出题</label>
+          <select id="aiKpPick"></select>
+        </div>
+        <div class="field" style="flex:0 1 110px">
+          <label for="aiQCount">题量</label>
+          <select id="aiQCount">
+            <option value="3">3 题</option>
+            <option value="5" selected>5 题</option>
+            <option value="8">8 题</option>
+          </select>
+        </div>
+        <div class="field" style="flex:0 1 150px">
+          <label for="aiQType">题型</label>
+          <select id="aiQType">
+            <option value="mc,tf" selected>选择 + 判断</option>
+            <option value="mc">仅选择题</option>
+            <option value="tf">仅判断题</option>
+            <option value="qa">仅问答题</option>
+          </select>
+        </div>
+      </div>
+      <textarea id="aiExtraText" placeholder="可选：补充教材原文、老师划的重点，或直接指定科目名。留空则用上面选中的知识点内容。"></textarea>
+      <div class="bank-tools" style="margin-top:10px">
+        <div class="field" style="flex:0 1 170px">
+          <label for="aiNewSubject">生成的题归入哪科</label>
+          <select id="aiNewSubject"></select>
+        </div>
+        <button class="btn small primary" id="aiQuizBtn">生成题目</button>
+        <button class="btn small" id="aiQuizAddBtn" style="display:none">加入题库</button>
+      </div>
+      <div class="small" id="aiQuizMsg" style="margin-top:8px"></div>
+    </div>
+
+    <!-- 能力三：复习进度诊断 -->
+    <div class="ai-body" data-tab="diagnose" style="display:none">
+      <div class="fmt">
+        点击下方按钮，会把你当前的<b>计划完成数、错题、知识点掌握度、题库量、模考轮次、专注时长</b>等汇总发给 AI，
+        换回一份「结论 + 数据解读 + 未来 3 天安排 + 要警惕的坑」的诊断建议。<br>
+        汇总内容只包含学习数据，不含登录口令。
+      </div>
+      <div class="bank-tools">
+        <button class="btn small primary" id="aiDiagBtn">诊断我的复习进度</button>
+        <button class="btn small ghost" id="aiDiagCopy" style="display:none">复制诊断结果</button>
+      </div>
+    </div>
+
+    <!-- 能力四：资料转背诵卡片 -->
+    <div class="ai-body" data-tab="cards" style="display:none">
+      <div class="fmt">
+        把教材段落、老师课件、笔记拍照后识别出的文字直接粘贴进来，AI 会拆成
+        <code>科目|名称|内容</code> 格式的背诵卡片，确认后可一键写入「知识点背诵」。<br>
+        单次建议不超过 6000 字，超长请分几次。
+      </div>
+      <textarea id="aiRawText" placeholder="粘贴资料原文，例如：进程是操作系统进行资源分配和调度的基本单位，线程是 CPU 调度的基本单位……"></textarea>
+      <div class="bank-tools" style="margin-top:10px">
+        <div class="field" style="flex:0 1 170px">
+          <label for="aiCardSubject">这批卡片归入哪科</label>
+          <select id="aiCardSubject"></select>
+        </div>
+        <div class="field" style="flex:0 1 110px">
+          <label for="aiCardCount">条数上限</label>
+          <select id="aiCardCount">
+            <option value="6">6 条</option>
+            <option value="10" selected>10 条</option>
+            <option value="15">15 条</option>
+            <option value="20">20 条</option>
+          </select>
+        </div>
+        <button class="btn small primary" id="aiCardsBtn">拆成背诵卡片</button>
+        <button class="btn small" id="aiCardsAddBtn" style="display:none">写入知识点</button>
+      </div>
+      <div class="small" id="aiCardsMsg" style="margin-top:8px"></div>
+    </div>
+
+    <div class="sec-title" style="margin-top:16px">AI 回答</div>
+    <div class="ai-out" id="aiOut"><div class="small">还没有内容。选一个能力，点按钮即可。</div></div>
+    <div class="footer-tools">
+      <button class="btn small ghost" id="aiCopyBtn">复制回答</button>
+      <button class="btn small ghost" id="aiClearBtn">清空回答</button>
+    </div>
+    <p class="small" style="margin:10px 0 0">AI 生成内容可能有错，尤其公式、年份、法条、结论，请以教材和老师为准。提问额度由服务端限流保护，避免超额扣费。</p>
+  </section>
+
   <!-- SECTION: bank -->
   <section class="panel" style="margin-top:16px" id="bankPanel">
     <h2><span class="dot" style="background:#8fd6ff;box-shadow:0 0 0 4px rgba(143,214,255,.16)"></span>题库与导入</h2>
@@ -461,10 +654,56 @@ button{font-family:inherit}
     <button class="btn small" id="exportBtn">导出今日进度文本</button>
     <button class="btn small ghost" id="resetAllBtn">重置所有数据</button>
   </div>
-  <p class="small" style="margin-top:14px">纯前端单机版，记录仅保存在本机浏览器；清理浏览器数据或更换设备会导致记录丢失，请注意备份。</p>
+  <p class="small" style="margin-top:14px">未登录时等同于纯前端单机版，记录仅存本机浏览器；登录后进度保存在服务器，换设备用同一账号登录即可接着复习。</p>
 </div>
 
 <div class="toast" id="toast" data-show="0"></div>
+
+<!-- SECTION: cloud dialog -->
+<div class="cl-mask" id="clAuthMask" data-show="0">
+  <div class="cl-card">
+    <h3 id="clAuthTitle">登录云端账号</h3>
+    <p class="sub" id="clAuthSub">进度保存在服务器，手机与电脑登录同一账号即可同步。</p>
+    <div class="cl-tabs">
+      <div class="cl-tab" id="clTabLogin" data-on="1">登录</div>
+      <div class="cl-tab" id="clTabReg" data-on="0">注册新账号</div>
+    </div>
+    <div class="cl-field">
+      <label for="clName">用户名</label>
+      <input class="cl-input" id="clName" autocomplete="username" maxlength="24" placeholder="2-24 个汉字 / 字母 / 数字">
+    </div>
+    <div class="cl-field">
+      <label for="clPw">口令</label>
+      <input class="cl-input" id="clPw" type="password" autocomplete="current-password" maxlength="128" placeholder="至少 6 位">
+    </div>
+    <div class="cl-field" id="clPw2Wrap" style="display:none">
+      <label for="clPw2">再输一次口令</label>
+      <input class="cl-input" id="clPw2" type="password" autocomplete="new-password" maxlength="128" placeholder="确认口令">
+    </div>
+    <div class="cl-err" id="clErr"></div>
+    <div class="cl-row">
+      <button class="cl-btn" data-primary="1" id="clSubmit" style="flex:1">进入工作台</button>
+      <button class="cl-btn" id="clCancel">先只用本机</button>
+    </div>
+    <div class="cl-sep"></div>
+    <p class="sub" style="margin:0;font-size:11.5px">口令只以加盐哈希形式保存，服务器不留明文；忘记口令无法找回，可注册新账号。</p>
+  </div>
+</div>
+
+<!-- SECTION: merge dialog -->
+<div class="cl-mask" id="clMergeMask" data-show="0">
+  <div class="cl-card">
+    <h3>两边都有记录，选一份继续</h3>
+    <p class="cl-merge" id="clMergeInfo"></p>
+    <div class="cl-row" style="flex-direction:column;align-items:stretch">
+      <button class="cl-btn" data-primary="1" id="clMergeLocal">用本机这份覆盖服务器</button>
+      <button class="cl-btn" id="clMergeServer">用服务器这份覆盖本机</button>
+      <button class="cl-btn" id="clMergeTask">只合并任务完成打勾</button>
+    </div>
+    <div class="cl-sep"></div>
+    <p class="sub" style="margin:0;font-size:11.5px" id="clMergeNote"></p>
+  </div>
+</div>
 
 <script>
 /* SECTION: data (来自《期末学习计划表(5).xlsx》) */
@@ -540,6 +779,7 @@ function seedKP(){
 }
 function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  if(typeof clMarkDirty === "function"){ clMarkDirty(); }
 }
 
 /* SECTION: utils */
@@ -1588,6 +1828,7 @@ function renderAll(){
   renderHero(); renderStats(); renderToday(); drawTimer(); renderTimeline();
   renderFilters(); renderTasks(); renderExams(); renderMastery(); renderHabits();
   renderKnowledge(); renderBank(); renderQuizControls(); renderWrong(); renderTrend();
+  renderAiPanel();
 }
 $("kpAddBtn").onclick = addKP;
 $("kpImportBtn").onclick = importKP;
@@ -1661,11 +1902,809 @@ $("exportBtn").onclick = exportProgress;
 $("resetAllBtn").onclick = resetAll;
 $("quoteBtn").onclick = function(){ qi++; renderQuote(); };
 
+/* SECTION: ai assistant */
+/* 说明：所有发往 AI 的内容都经过同源 /api/ai/chat，密钥只存在于服务端，
+   页面拿不到也不需要拿到模型服务的任何凭据。渲染 AI 文本一律用 textContent，
+   避免模型返回的内容被当成 HTML 执行。 */
+var AI_ = {
+  probed: false,
+  ready: false,
+  model: "",
+  busy: false,
+  tab: "explain",
+  last: "",
+  lastTask: "",
+  quizRaw: "",
+  cardsRaw: ""
+};
+var AI_TABS = [
+  ["explain", "错题讲解"],
+  ["quiz", "自动出题"],
+  ["diagnose", "进度诊断"],
+  ["cards", "资料转卡片"]
+];
+
+function aiNoteSet(text){
+  var n = $("aiNote");
+  if(n){ txt(n, text); }
+}
+function aiProbe(){
+  if(AI_.ready) return;
+  clFetch("/api/ai/config", { method:"GET", credentials:"same-origin" }).then(function(res){
+    AI_.probed = true;
+    if(res.status === 404){ aiNoteSet("当前云端版本不含 AI 接口，需要重新发布服务端后才能使用 AI 助教。"); aiSetOff(); return; }
+    if(res.status === 401){ aiNoteSet("登录后查看 AI 助教。请先在上方「云端同步」里登录账号。"); aiSetOff(); return; }
+    var b = res.body;
+    if(!b || !b.ok){ aiNoteSet("AI 服务状态读取失败，稍后再试。"); aiSetOff(); return; }
+    if(!b.ready){ aiNoteSet("AI 助教尚未开通：服务端还没配置模型密钥。开通方法见随包文档《AI助手接入说明》。"); aiSetOff(); return; }
+    AI_.ready = true;
+    AI_.model = b.model || "";
+    aiNoteSet("已接入 " + (b.model || "模型服务") + "。每 " + Math.round((b.windowSec || 600) / 60) + " 分钟最多 " + (b.limitPerWindow || 12) + " 次；回答由模型生成，请以教材和老师要求为准。");
+    var off = $("aiPanel").querySelector(".ai-off");
+    if(off){ off.parentNode.removeChild(off); }
+  }).catch(function(){
+    AI_.probed = true;
+    aiNoteSet("暂时连不上服务端，无法确认 AI 是否可用。请确认已登录并连上云端后再试。");
+    aiSetOff();
+  });
+}
+function aiSetOff(){
+  AI_.ready = false;
+  var host = $("aiPanel");
+  if(!host || host.querySelector(".ai-off")) return;
+  var box = el("div", "ai-off");
+  box.textContent = "AI 助教目前不可用，其余功能（计划、知识点、题库、自行检测、云端同步）不受影响。";
+  host.insertBefore(box, host.querySelector(".sec-title"));
+}
+
+function aiShowTab(key){
+  AI_.tab = key;
+  var bodies = $("aiPanel").querySelectorAll(".ai-body");
+  for(var i = 0; i < bodies.length; i++){
+    bodies[i].style.display = (bodies[i].dataset.tab === key) ? "" : "none";
+  }
+  var chips = $("aiTabs").querySelectorAll(".chip");
+  for(var j = 0; j < chips.length; j++){
+    chips[j].dataset.on = (chips[j].dataset.k === key) ? "1" : "0";
+  }
+}
+function renderAiTabs(){
+  var host = $("aiTabs");
+  host.innerHTML = "";
+  AI_TABS.forEach(function(pair){
+    var b = el("button", "chip");
+    b.dataset.k = pair[0];
+    b.dataset.on = (AI_.tab === pair[0]) ? "1" : "0";
+    b.textContent = pair[1];
+    b.onclick = function(){ aiShowTab(pair[0]); };
+    host.appendChild(b);
+  });
+}
+
+function aiFillSelect(node, list, placeholder){
+  if(!node) return;
+  var keep = node.value;
+  node.innerHTML = "";
+  if(placeholder){
+    var p = el("option"); p.value = ""; p.textContent = placeholder; node.appendChild(p);
+  }
+  list.forEach(function(item){
+    var o = el("option"); o.value = item[0]; o.textContent = item[1]; node.appendChild(o);
+  });
+  if(keep){ node.value = keep; if(!node.value && node.options.length){ node.value = node.options[0].value; } }
+}
+
+function renderAiPanel(){
+  var host = $("aiPanel");
+  if(!host) return;
+  if(!$("aiTabs").childNodes.length){ renderAiTabs(); aiShowTab(AI_.tab); }
+
+  /* 答疑：错题优先，其次题库 */
+  var wrongIds = Object.keys(state.wrong).sort(function(a, b){ return state.wrong[b].count - state.wrong[a].count; });
+  var g1 = [["", "— 不使用，我自己写 —"]].concat(wrongIds.map(function(id){
+    var w = state.wrong[id] || {};
+    return ["w:" + id, "错题 · " + (w.subject || "未分类") + " · " + String(w.stem || "（无题干）").slice(0, 22) + " ×" + (w.count || 1)];
+  }));
+  var g2 = state.bank.slice(-60).reverse().map(function(q, i){
+    return ["b:" + q.id, "题库 · " + (q.subject || "未分类") + " · " + String(q.stem || "").slice(0, 22)];
+  });
+  var pick = $("aiQPick"), keepPick = pick.value;
+  pick.innerHTML = "";
+  [[ "错题本与题库", g1.concat(g2) ]].forEach(function(group){
+    var og = el("optgroup"); og.label = group[0];
+    group[1].forEach(function(item){
+      var o = el("option"); o.value = item[0]; o.textContent = item[1]; og.appendChild(o);
+    });
+    pick.appendChild(og);
+  });
+  if(keepPick){ pick.value = keepPick; }
+  $("aiQFill").disabled = !pick.value;
+
+  /* 出题：知识点 */
+  aiFillSelect($("aiKpPick"), state.kps.map(function(k){
+    return [k.id, (k.subject || "未分类") + " · " + k.name + (k.s === 2 ? "（已掌握）" : k.s === 1 ? "（模糊）" : "（未背）")];
+  }), state.kps.length ? "— 选择一个知识点 —" : "（知识点库为空）");
+  aiFillSelect($("aiNewSubject"), allSubjects(true).map(function(s){ return [s, s]; }), "");
+  aiFillSelect($("aiCardSubject"), allSubjects(true).map(function(s){ return [s, s]; }), "");
+
+  var noKp = !state.kps.length;
+  $("aiQuizBtn").disabled = noKp && !$("aiExtraText").value.trim();
+  $("aiKpPick").disabled = noKp;
+}
+
+function aiFindQuestion(){
+  var v = $("aiQPick").value;
+  if(!v) return null;
+  var kind = v.slice(0, 1), id = v.slice(2);
+  if(kind === "w"){ return state.wrong[id] || null; }
+  for(var i = 0; i < state.bank.length; i++){ if(state.bank[i].id === id) return state.bank[i]; }
+  return null;
+}
+function aiQuestionText(q){
+  if(!q) return "";
+  var out = [];
+  if(q.subject) out.push("科目：" + q.subject);
+  if(q.type) out.push("题型：" + (TYPES[q.type] || q.type));
+  out.push("题干：" + (q.stem || ""));
+  if(q.options && q.options.length) out.push("选项：" + q.options.join("  "));
+  if(q.answer) out.push("标准答案：" + q.answer);
+  if(q.expl) out.push("已有解析：" + q.expl);
+  if(q.count) out.push("这道题我错了 " + q.count + " 次");
+  return out.join("\n");
+}
+
+function aiOutClear(){
+  var host = $("aiOut");
+  host.innerHTML = "";
+  return host;
+}
+function aiLoading(label){
+  var host = aiOutClear();
+  var wrap = el("div", "ai-load");
+  var sp = el("i", "ai-spin");
+  var tx = el("span"); txt(tx, label || "AI 正在思考，请稍候…");
+  wrap.appendChild(sp); wrap.appendChild(tx);
+  host.appendChild(wrap);
+}
+function aiRenderText(text, task){
+  var host = aiOutClear();
+  String(text || "").split(/\r?\n/).forEach(function(line){
+    var s = line.replace(/\s+$/, "");
+    if(!s.trim()){ return; }
+    var n;
+    if(/^【.+】/.test(s.trim())){ n = el("div", "ai-h"); }
+    else if(task === "quiz"){ n = el("div", "ai-code"); }
+    else if(/^\s{2,}|^[1-9][\.、]/.test(s)){ n = el("div", "ai-line"); }
+    else { n = el("div", "ai-line"); }
+    n.textContent = s;
+    host.appendChild(n);
+  });
+  if(!host.childNodes.length){
+    var e = el("div", "ai-err"); e.textContent = "模型没有返回内容，请重试或换个问法。";
+    host.appendChild(e);
+  }
+}
+function aiAppendMeta(extra){
+  var host = $("aiOut");
+  var d = el("div", "ai-dim");
+  d.textContent = (AI_.model ? "模型 " + AI_.model + " · " : "") + extra;
+  host.appendChild(d);
+}
+function aiSetBusy(on){
+  AI_.busy = on;
+  ["aiExplainBtn", "aiQuizBtn", "aiDiagBtn", "aiCardsBtn"].forEach(function(id){
+    var n = $(id);
+    if(n){ n.disabled = on; }
+  });
+  if(!on){ renderAiPanel(); }
+}
+
+function aiAsk(task, input, label, onDone){
+  if(AI_.busy) return;
+  if(!CL.linked){ toast("请先在上方「云端同步」登录账号"); aiNoteSet("AI 助教需要登录后使用，请在上方登录账号。"); return; }
+  if(!AI_.ready){ aiProbe(); toast("AI 服务尚未开通"); return; }
+  aiLoading(label);
+  aiSetBusy(true);
+  var t0 = Date.now();
+  clFetch("/api/ai/chat", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json", "X-Requested-With": "zilv" },
+    body: JSON.stringify({ task: task, input: input })
+  }).then(function(res){
+    aiSetBusy(false);
+    var b = res.body || {};
+    if(res.status === 429){
+      var host = aiOutClear();
+      var e = el("div", "ai-err"); e.textContent = b.error || "AI 提问太频繁，请稍后再试。";
+      host.appendChild(e);
+      toast("频率已达上限，稍后再试");
+      return;
+    }
+    if(!b.ok){
+      var host2 = aiOutClear();
+      var e2 = el("div", "ai-err"); e2.textContent = "（" + res.status + "）" + (b.error || "请求失败，请稍后重试");
+      host2.appendChild(e2);
+      toast("AI 调用失败");
+      return;
+    }
+    AI_.last = b.content || "";
+    AI_.lastTask = task;
+    aiRenderText(AI_.last, task);
+    var u = b.usage || {};
+    aiAppendMeta("用时 " + ((Date.now() - t0) / 1000).toFixed(1) + " 秒" + (u.prompt ? " · 输入约 " + u.prompt + " 字" : "") + (u.completion ? " · 输出约 " + u.completion + " 字" : ""));
+    if(onDone){ onDone(AI_.last); }
+  }).catch(function(){
+    aiSetBusy(false);
+    var host3 = aiOutClear();
+    var e3 = el("div", "ai-err"); e3.textContent = "网络中断，请求没有完成。请确认还连在服务端上，然后重试。";
+    host3.appendChild(e3);
+    toast("AI 请求失败");
+  });
+}
+
+/* 能力一：错题讲解与答疑 */
+$("aiQPick").onchange = function(){
+  $("aiQFill").disabled = !$("aiQPick").value;
+};
+$("aiQFill").onclick = function(){
+  var q = aiFindQuestion();
+  if(!q){ toast("先选一道题"); return; }
+  var box = $("aiQText");
+  var prev = box.value.trim();
+  box.value = aiQuestionText(q) + (prev ? "\n\n我的疑问：" + prev : "");
+  $("aiQPick").value = "";
+  $("aiQFill").disabled = true;
+  renderAiPanel();
+  box.focus();
+};
+$("aiExplainBtn").onclick = function(){
+  var q = $("aiQText").value.trim();
+  if(!q){ toast("先把题目或疑问写出来"); $("aiQText").focus(); return; }
+  $("aiExplainTip").textContent = "";
+  aiAsk("explain", { question: q, ask: "请帮我讲懂这道题，并指出我可能卡在哪一步。" }, "正在讲解这道题…", function(){
+    $("aiExplainTip").textContent = "看懂后可以把同类题再加进题库练手";
+  });
+};
+
+/* 能力二：按知识点自动出题 */
+function aiQuizMaterial(){
+  var kid = $("aiKpPick").value;
+  var kp = null;
+  for(var i = 0; i < state.kps.length; i++){ if(state.kps[i].id === kid){ kp = state.kps[i]; break; } }
+  var extra = $("aiExtraText").value.trim();
+  var parts = [];
+  if(kp){
+    parts.push("科目：" + (kp.subject || "未分类"));
+    parts.push("知识点：" + kp.name);
+    if(kp.desc) parts.push("内容：\n" + kp.desc);
+  }
+  if(extra) parts.push("补充材料：\n" + extra);
+  return parts.join("\n\n");
+}
+$("aiExtraText").oninput = function(){
+  renderAiPanel();
+};
+$("aiQuizBtn").onclick = function(){
+  var mat = aiQuizMaterial();
+  if(!mat){ toast("先选知识点，或粘贴补充材料"); return; }
+  AI_.quizRaw = "";
+  $("aiQuizAddBtn").style.display = "none";
+  $("aiQuizMsg").textContent = "";
+  aiAsk("quiz", { material: mat, count: Number($("aiQCount").value) || 5, types: String($("aiQType").value || "mc,tf").split(",") }, "正在按知识点出题…", function(text){
+    AI_.quizRaw = text;
+    $("aiQuizAddBtn").style.display = "";
+    $("aiQuizMsg").textContent = "题目已生成。确认无误后点「加入题库」，会自动导入并可在「自行检测」里练。";
+  });
+};
+$("aiQuizAddBtn").onclick = function(){
+  if(!AI_.quizRaw){ toast("还没有生成题目"); return; }
+  var r = parseQuestions(AI_.quizRaw, $("aiNewSubject").value || "其他");
+  if(r.ok){ save(); renderBank(); renderQuizControls(); renderStats(); renderAiPanel(); }
+  $("aiQuizMsg").textContent = "已加入 " + r.ok + " 题" + (r.errs.length ? "；" + r.errs.length + " 行格式不符已跳过：" + r.errs.slice(0, 2).join(" / ") : "") + "。去「自行检测」开始练。";
+  if(r.ok){ toast("已加入题库 " + r.ok + " 题"); } else { toast("一行都没解析成功，可手动调整文本再导入"); }
+  AI_.quizRaw = "";
+  $("aiQuizAddBtn").style.display = "none";
+};
+
+/* 能力三：复习进度诊断 */
+function progressLines(){
+  var td = todayStr(), list = allTasks();
+  var lines = ["期末自律复习进度 · " + td, ""];
+  var done = 0;
+  list.forEach(function(t){
+    if(state.done[t.id]) done++;
+    lines.push((state.done[t.id] ? "[x] " : "[ ] ") + t.date + " " + t.subject + " — " + t.content);
+  });
+  var todayTasks = tasksOfDay(td);
+  lines.push("");
+  lines.push("完成 " + done + " / " + list.length + " 项；今日专注 " + state.focus.mins + " 分钟；连续打卡 " + state.streak.count + " 天。");
+  var kpM = state.kps.filter(function(k){ return k.s === 2; }).length;
+  lines.push("知识点：已掌握 " + kpM + " / " + state.kps.length + "；模糊 " + state.kps.filter(function(k){ return k.s === 1; }).length + "；未背 " + state.kps.filter(function(k){ return k.s === 0; }).length + "。");
+  var lr = state.results.length ? state.results[state.results.length - 1] : null;
+  lines.push("题库 " + state.bank.length + " 题，累计检测 " + state.results.length + " 轮" + (lr ? ("，最近一轮 " + lr.title + " " + lr.right + "/" + lr.total + " = " + lr.pct + "%") : "") + "；待重练错题 " + Object.keys(state.wrong).length + " 题。");
+  var weak = Object.keys(state.wrong).sort(function(a, b){ return state.wrong[b].count - state.wrong[a].count; }).slice(0, 3).map(function(id){
+    var w = state.wrong[id]; return (w.subject || "") + "·" + (w.stem || "").slice(0, 14) + "×" + w.count;
+  });
+  lines.push("薄弱点（错得最多）：" + (weak.length ? weak.join("；") : "暂无"));
+  lines.push("今日微习惯：" + HABITS.filter(function(h, i){ return habitsOfToday().indexOf(i) >= 0; }).join("、"));
+  todayTasks.forEach(function(t){ lines.push("今日任务：" + t.subject + " " + t.content); });
+  return lines;
+}
+$("aiDiagBtn").onclick = function(){
+  var snap = progressLines().join("\n");
+  $("aiDiagCopy").style.display = "none";
+  aiAsk("diagnose", { snapshot: snap }, "正在读你的进度数据…", function(){
+    $("aiDiagCopy").style.display = "";
+  });
+};
+$("aiDiagCopy").onclick = function(){ if(AI_.last){ copyText(AI_.last, "诊断建议"); } };
+
+/* 能力四：资料转背诵卡片 */
+$("aiCardsBtn").onclick = function(){
+  var raw = $("aiRawText").value.trim();
+  if(!raw){ toast("先粘贴资料原文"); $("aiRawText").focus(); return; }
+  AI_.cardsRaw = "";
+  $("aiCardsAddBtn").style.display = "none";
+  $("aiCardsMsg").textContent = "";
+  aiAsk("cards", { raw: raw, subject: $("aiCardSubject").value || "其他", count: Number($("aiCardCount").value) || 10 }, "正在把资料拆成卡片…", function(text){
+    AI_.cardsRaw = text;
+    $("aiCardsAddBtn").style.display = "";
+    $("aiCardsMsg").textContent = "卡片已生成。确认内容没问题再点「写入知识点」，会进入背诵清单。";
+  });
+};
+$("aiCardsAddBtn").onclick = function(){
+  if(!AI_.cardsRaw){ toast("还没有生成卡片"); return; }
+  var subj = $("aiCardSubject").value || "其他";
+  var ok = 0, bad = 0;
+  AI_.cardsRaw.split(/\r?\n/).forEach(function(line, i){
+    var p = line.trim();
+    if(!p || /^[#>|]/.test(p) || /^[-=—*\s]+$/.test(p)) return;
+    p = p.replace(/^\d+\s*[\.、\)]\s*/, "");
+    var parts = p.split(/[|｜]/).map(function(x){ return x.trim(); }).filter(function(x){ return x !== ""; });
+    if(parts.length < 2){ bad++; return; }
+    /* 三段：科目|名称|内容；两段：名称|内容，科目取下拉值 */
+    var three = parts.length >= 3;
+    var subject = three ? parts[0] : subj;
+    var name = three ? parts[1] : parts[0];
+    var desc = three ? parts.slice(2).join(" ") : parts[1];
+    if(!name || !desc){ bad++; return; }
+    state.kps.push({ id: "kp" + Date.now() + "_ai" + i, subject: subject, name: name.slice(0, 40), desc: desc, note: "AI 整理", s: 0 });
+    ok++;
+  });
+  if(ok){ save(); renderKnowledge(); renderStats(); renderAiPanel(); }
+  $("aiCardsMsg").textContent = "已写入 " + ok + " 条" + (bad ? "，" + bad + " 行格式不符已跳过" : "") + "。可在「知识点背诵」里改掌握度。";
+  toast(ok ? "已写入知识点 " + ok + " 条" : "格式不符，未写入");
+  AI_.cardsRaw = "";
+  $("aiCardsAddBtn").style.display = "none";
+};
+
+$("aiCopyBtn").onclick = function(){
+  if(!AI_.last){ toast("还没有可复制的回答"); return; }
+  copyText(AI_.last, "AI 回答");
+};
+$("aiClearBtn").onclick = function(){
+  AI_.last = "";
+  AI_.quizRaw = "";
+  AI_.cardsRaw = "";
+  $("aiQuizAddBtn").style.display = "none";
+  $("aiCardsAddBtn").style.display = "none";
+  var host = aiOutClear();
+  var s = el("div", "small"); s.textContent = "已清空。选一个能力，点按钮即可。";
+  host.appendChild(s);
+};
+
+renderAiTabs();
+aiShowTab(AI_.tab);
+
 document.documentElement.dataset.theme = state.theme === "light" ? "light" : "dark";
 $("themeBtn").textContent = state.theme === "light" ? "切换深色" : "切换浅色";
 renderModes(); renderQuote(); renderAll();
 setInterval(renderHero, 60000);
 
+/* SECTION: cloud sync */
+/* linked = 是否已连上账号（同步开关）；ui = 状态条显示用的色彩状态。两者必须分开，
+   否则显示"读取中"会让同步判断被误当成未登录 */
+var CL = { linked:false, ui:"local", user:"", rev:0, dirty:false, timer:0, busy:false, applying:false, serverHasData:false };
+
+function clSetStatus(ui, text){
+  CL.ui = ui;
+  var dot = $("clDot");
+  if(dot){ dot.dataset.s = ui; }
+  var s = $("clStatus");
+  if(s){ s.textContent = text; }
+}
+function clTime(ms){
+  if(!ms) return "—";
+  var d = new Date(Number(ms));
+  return pad(d.getMonth()+1) + "/" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+function clShowLogin(show){
+  var b = $("clLoginBtn");
+  if(b){ b.style.display = show ? "" : "none"; }
+}
+function clShowUser(show){
+  $("clUser").style.display = show ? "" : "none";
+  $("clPullBtn").style.display = show ? "" : "none";
+  $("clLogoutBtn").style.display = show ? "" : "none";
+  if(show){ $("clUser").textContent = CL.user; }
+}
+
+/* 同一条数据链路：先拿 JSON 再判断状态码 */
+function clFetch(path, opts){
+  return fetch(path, opts).then(function(r){
+    return r.text().then(function(t){
+      var j = null;
+      try{ j = t ? JSON.parse(t) : null; }catch(e){ j = null; }
+      return { status: r.status, body: j };
+    });
+  });
+}
+
+function clMarkDirty(){
+  if(CL.applying) return;
+  if(!CL.linked) return;
+  CL.dirty = true;
+  clearTimeout(CL.timer);
+  CL.timer = setTimeout(function(){ clPush(false); }, 2500);
+}
+
+function clPush(manual, done){
+  if(!CL.linked){ if(manual){ toast("先登录云端账号"); } if(done) done(); return; }
+  if(CL.busy){ if(done) done(); return; }
+  CL.busy = true;
+  clSetStatus("busy", "正在上传…");
+  clFetch("/api/state", {
+    method:"PUT",
+    credentials:"same-origin",
+    headers:{ "Content-Type":"application/json", "X-Requested-With":"zilv", "X-Base-Rev":String(CL.rev) },
+    body: JSON.stringify(state)
+  }).then(function(res){
+    CL.busy = false;
+    CL.dirty = false;
+    if(res.status === 200 && res.body && res.body.ok){
+      CL.rev = Number(res.body.rev);
+      CL.serverHasData = true;
+      clSetStatus("on", "已同步 " + clTime(res.body.updatedAt) + " · 版本 " + CL.rev);
+      if(manual) toast("已同步到云端");
+    } else if(res.status === 401){
+      CL.linked = false;
+      clSetStatus("off", "登录已失效，请重新登录");
+      clShowLogin(true); clShowUser(false); CL.user = "";
+      if(manual) toast("登录已失效");
+    } else if(res.status === 409 && res.body){
+      clSetStatus("off", "云端有另一份更新记录，请先处理");
+      clOfferMerge(res.body);
+    } else {
+      var msg = (res.body && res.body.error) || ("服务器返回 " + res.status);
+      clSetStatus("off", "同步失败 · " + msg);
+      if(manual) toast("同步失败：" + msg);
+    }
+    if(done) done();
+  }).catch(function(){
+    CL.busy = false;
+    clSetStatus("off", "连不上服务器，已存本机");
+    if(manual) toast("连不上服务器，记录仍保存在本机");
+    if(done) done();
+  });
+}
+
+function clPull(silent, done){
+  if(!CL.linked){ if(done) done(); return; }
+  clFetch("/api/state", { method:"GET", credentials:"same-origin" }).then(function(res){
+    if(res.status !== 200 || !res.body || !res.body.ok){
+      if(!silent) toast("读取云端失败");
+      if(done) done();
+      return;
+    }
+    CL.rev = Number(res.body.rev) || 0;
+    if(!res.body.state){
+      CL.serverHasData = false;
+      clPush(true, done);
+      return;
+    }
+    CL.serverHasData = true;
+    clApplyServer(res.body.state, res.body.updatedAt);
+    if(done) done();
+  }).catch(function(){
+    if(!silent) toast("连不上服务器");
+    if(done) done();
+  });
+}
+
+function clApplyServer(remote, updatedAt){
+  var merged = Object.assign(def(), remote);
+  CL.applying = true;
+  state = merged;
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  CL.applying = false;
+  document.documentElement.dataset.theme = state.theme === "light" ? "light" : "dark";
+  $("themeBtn").textContent = state.theme === "light" ? "切换深色" : "切换浅色";
+  renderAll();
+  clSetStatus("on", "已同步 " + clTime(updatedAt || Date.now()) + " · 版本 " + CL.rev);
+}
+
+/* 只合并任务打勾：其余字段各按各的，冲突最小的保守方案 */
+function clMergeTasks(remote){
+  var r = Object.assign(def(), remote);
+  var out = JSON.parse(JSON.stringify(state));
+  var k;
+  for(k in r.done){ if(r.done[k]){ out.done[k] = true; } }
+  for(k in r.mastery){ if((r.mastery[k]|0) > (out.mastery[k]|0)){ out.mastery[k] = r.mastery[k]; } }
+  for(k in r.wrong){ if(!out.wrong[k]){ out.wrong[k] = r.wrong[k]; } }
+  var seenBank = {}, i;
+  for(i=0;i<out.bank.length;i++){ seenBank[out.bank[i].id] = 1; }
+  for(i=0;i<r.bank.length;i++){ if(!seenBank[r.bank[i].id]){ out.bank.push(r.bank[i]); } }
+  var seenKP = {};
+  for(i=0;i<out.kps.length;i++){ seenKP[out.kps[i].id] = 1; }
+  for(i=0;i<r.kps.length;i++){ if(!seenKP[r.kps[i].id]){ out.kps.push(r.kps[i]); } }
+  var seenCustom = {};
+  for(i=0;i<out.custom.length;i++){ seenCustom[out.custom[i].id] = 1; }
+  for(i=0;i<r.custom.length;i++){ if(!seenCustom[r.custom[i].id]){ out.custom.push(r.custom[i]); } }
+  var seenDay = {};
+  for(i=0;i<out.results.length;i++){ seenDay[out.results[i].ts] = 1; }
+  for(i=0;i<r.results.length;i++){ if(!seenDay[r.results[i].ts]){ out.results.push(r.results[i]); } }
+  for(k in r.habits){
+    if(!out.habits[k]){ out.habits[k] = r.habits[k]; continue; }
+    var one = {}, arr = (out.habits[k] || []).slice();
+    for(i=0;i<arr.length;i++){ one[arr[i]] = 1; }
+    for(i=0;i<r.habits[k].length;i++){ if(!one[r.habits[k][i]]){ arr.push(r.habits[k][i]); } }
+    out.habits[k] = arr;
+  }
+  if((r.streak.count|0) > (out.streak.count|0)){ out.streak = r.streak; }
+  if((r.focus.total|0) > (out.focus.total|0)){
+    out.focus.total = r.focus.total;
+    out.focus.pomo = Math.max(out.focus.pomo|0, r.focus.pomo|0);
+  }
+  out.results = out.results.slice(-120);
+  return out;
+}
+
+function clCount(st){
+  var n = 0, k;
+  for(k in st.done){ if(st.done[k]) n++; }
+  return {
+    done:n,
+    kp:(st.kps || []).length,
+    bank:(st.bank || []).length,
+    round:(st.results || []).length,
+    focus:Math.round(((st.focus && st.focus.total) || 0) / 60 * 10) / 10
+  };
+}
+
+function clMergeLine(label, c){
+  var box = $("clMergeInfo");
+  var row = el("div");
+  var b = el("b"); b.textContent = label + "：";
+  row.appendChild(b);
+  row.appendChild(document.createTextNode(c.done + " 项已完成 · " + c.kp + " 条知识点 · " + c.bank + " 道题 · " + c.round + " 轮检测 · 累计 " + c.focus + " 小时"));
+  box.appendChild(row);
+}
+
+var clPendingRemote = null;
+function clOfferMerge(remoteBody){
+  var remote = Object.assign(def(), remoteBody.state || {});
+  clPendingRemote = { state: remote, updatedAt: remoteBody.updatedAt, rev: Number(remoteBody.rev) || CL.rev };
+  var box = $("clMergeInfo");
+  while(box.firstChild){ box.removeChild(box.firstChild); }
+  clMergeLine("本机", clCount(state));
+  clMergeLine("云端", clCount(remote));
+  $("clMergeNote").textContent = "云端版本 " + clPendingRemote.rev + "，最后更新 " + clTime(clPendingRemote.updatedAt) + "。三选一，选完立即生效。";
+  $("clMergeMask").dataset.show = "1";
+}
+
+$("clMergeLocal").onclick = function(){
+  $("clMergeMask").dataset.show = "0";
+  clRevForce();
+  clPush(true);
+  toast("已用本机记录覆盖云端");
+};
+$("clMergeServer").onclick = function(){
+  $("clMergeMask").dataset.show = "0";
+  if(clPendingRemote){
+    clApplyServer(clPendingRemote.state, clPendingRemote.updatedAt);
+    CL.rev = clPendingRemote.rev;
+    clMarkDirty();
+  }
+  toast("已载入云端记录");
+};
+$("clMergeTask").onclick = function(){
+  $("clMergeMask").dataset.show = "0";
+  if(clPendingRemote){
+    state = clMergeTasks(clPendingRemote.state);
+    CL.applying = true;
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+    CL.applying = false;
+    renderAll();
+    clPush(true);
+    toast("已合并两边的记录");
+  }
+};
+
+/* 覆盖云端时绕过乐观锁：先读最新 rev 再写 */
+function clRevForce(){
+  clFetch("/api/me", { method:"GET", credentials:"same-origin" }).then(function(res){
+    if(res.status === 200 && res.body && res.body.ok){ CL.rev = Number(res.body.rev) || 0; }
+    CL.dirty = false;
+    clPush(false);
+  }).catch(function(){ clPush(false); });
+}
+
+function clAuthTab(reg){
+  $("clTabLogin").dataset.on = reg ? "0" : "1";
+  $("clTabReg").dataset.on = reg ? "1" : "0";
+  $("clPw2Wrap").style.display = reg ? "" : "none";
+  $("clAuthTitle").textContent = reg ? "注册新账号" : "登录云端账号";
+  $("clAuthSub").textContent = reg
+    ? "用户名自己定，只要唯一即可；进度将保存在服务器上。"
+    : "进度保存在服务器，手机与电脑登录同一账号即可同步。";
+  $("clSubmit").textContent = reg ? "创建并进入" : "进入工作台";
+  $("clErr").textContent = "";
+  clAuthReg = !!reg;
+}
+var clAuthReg = false;
+
+function clAfterAuth(name){
+  CL.user = name;
+  CL.linked = true;                 /* 同步开关在此打开，不能靠显示状态推断 */
+  $("clAuthMask").dataset.show = "0";
+  $("clName").value = ""; $("clPw").value = ""; $("clPw2").value = "";
+  clShowLogin(false); clShowUser(true);
+  aiProbe();                        /* 登录后才能读到 AI 配置，这里重新探测一次 */
+  clSetStatus("busy", "正在读取云端记录…");
+  clFetch("/api/state", { method:"GET", credentials:"same-origin" }).then(function(res){
+    if(res.status !== 200 || !res.body || !res.body.ok){
+      CL.linked = false;
+      clSetStatus("off", "读取云端失败，已回到本机模式");
+      clShowLogin(true); clShowUser(false); CL.user = "";
+      return;
+    }
+    CL.rev = Number(res.body.rev) || 0;
+    var local = clCount(state);
+    var localTouched = local.done + local.kp + local.bank + local.round;
+    if(!res.body.state){
+      clPush(true);
+      toast("已把本机进度上传到云端");
+      return;
+    }
+    var remoteCount = clCount(Object.assign(def(), res.body.state));
+    var remoteTouched = remoteCount.done + remoteCount.kp + remoteCount.bank + remoteCount.round;
+    if(remoteTouched && localTouched && JSON.stringify(res.body.state) !== JSON.stringify(state)){
+      clOfferMerge(res.body);
+      clSetStatus("off", "需要先选择保留哪一份");
+      toast("本机与云端都有记录，请选择");
+      return;
+    }
+    if(remoteTouched >= localTouched){
+      clApplyServer(res.body.state, res.body.updatedAt);
+      toast("已载入云端记录");
+    } else {
+      clPush(true);
+      toast("已把本机进度上传到云端");
+    }
+  }).catch(function(){
+    CL.linked = false;
+    clSetStatus("off", "连不上服务器，已回到本机模式");
+    clShowLogin(true); clShowUser(false); CL.user = "";
+  });
+}
+
+$("clTabLogin").onclick = function(){ clAuthTab(false); };
+$("clTabReg").onclick = function(){ clAuthTab(true); };
+$("clLoginBtn").onclick = function(){
+  if(location.protocol === "file:"){
+    $("clErr").textContent = "本地双击打开无法连云端，请通过服务器地址访问页面。";
+  }
+  $("clAuthMask").dataset.show = "1";
+  setTimeout(function(){ $("clName").focus(); }, 60);
+};
+$("clCancel").onclick = function(){
+  $("clAuthMask").dataset.show = "0";
+  clSetStatus("local", "本机模式 · 数据仅存此浏览器");
+};
+$("clPullBtn").onclick = function(){
+  if(CL.dirty || JSON.stringify(state) !== localStorage.getItem(KEY)){ clPush(true); }
+  else { clPull(false); }
+};
+$("clLogoutBtn").onclick = function(){
+  if(!window.confirm("退出云端账号？本机记录会保留，下次登录可继续同步。")) return;
+  clFetch("/api/logout", { method:"POST", credentials:"same-origin", headers:{ "X-Requested-With":"zilv" } }).then(function(){
+    CL.user = ""; CL.linked = false; CL.rev = 0; CL.dirty = false;
+    clShowUser(false); clShowLogin(true);
+    clSetStatus("local", "已退出 · 数据仅存此浏览器");
+    toast("已退出云端");
+  }).catch(function(){
+    CL.user = ""; CL.linked = false;
+    clShowUser(false); clShowLogin(true);
+    clSetStatus("local", "已退出 · 数据仅存此浏览器");
+  });
+};
+$("clSubmit").onclick = function(){
+  var name = String($("clName").value || "").trim();
+  var pw = String($("clPw").value || "");
+  var err = $("clErr");
+  err.textContent = "";
+  if(!name){ err.textContent = "请填写用户名。"; return; }
+  if(pw.length < 6){ err.textContent = "口令至少 6 位。"; return; }
+  if(clAuthReg && pw !== String($("clPw2").value || "")){ err.textContent = "两次输入的口令不一致。"; return; }
+  if(location.protocol === "file:"){ err.textContent = "本地双击打开无法连接服务器，请通过服务器地址访问。"; return; }
+  var btn = $("clSubmit");
+  btn.disabled = true; btn.textContent = "正在处理…";
+  clFetch(clAuthReg ? "/api/register" : "/api/login", {
+    method:"POST", credentials:"same-origin",
+    headers:{ "Content-Type":"application/json", "X-Requested-With":"zilv" },
+    body: JSON.stringify({ name: name, password: pw })
+  }).then(function(res){
+    btn.disabled = false; btn.textContent = clAuthReg ? "创建并进入" : "进入工作台";
+    if(res.status === 200 && res.body && res.body.ok){ clAfterAuth(res.body.name || name); return; }
+    err.textContent = (res.body && res.body.error) || ("服务器返回 " + res.status);
+  }).catch(function(){
+    btn.disabled = false; btn.textContent = clAuthReg ? "创建并进入" : "进入工作台";
+    err.textContent = "连不上服务器，请确认服务已启动、地址正确。";
+  });
+};
+["clName","clPw","clPw2"].forEach(function(id){
+  $(id).addEventListener("keydown", function(ev){ if(ev.key === "Enter"){ $("clSubmit").click(); } });
+});
+
+/* 启动：探测服务器是否可达 */
+function clBoot(){
+  if(location.protocol === "file:"){
+    clSetStatus("local", "本机模式 · 双击打开无法连云端");
+    clShowLogin(false);
+    var tip = $("clStatus");
+    if(tip){ tip.title = "要接入服务器，请通过服务器地址打开本页面"; }
+    aiNoteSet("本机模式下无法使用 AI 助教：请求需要经过云端服务转发。请通过服务器地址打开本页面并登录。");
+    aiSetOff();
+    return;
+  }
+  clFetch("/api/health", { method:"GET" }).then(function(res){
+    if(res.status !== 200 || !res.body || !res.body.ok){
+      clSetStatus("local", "本机模式 · 未检测到云端服务");
+      clShowLogin(false);
+      aiNoteSet("未检测到云端服务，AI 助教暂不可用。请通过服务器地址打开本页面。");
+      aiSetOff();
+      return;
+    }
+    aiProbe();
+    clFetch("/api/me", { method:"GET", credentials:"same-origin" }).then(function(r2){
+      if(r2.status === 200 && r2.body && r2.body.ok){
+        CL.user = r2.body.name;
+        clShowLogin(false); clShowUser(true);
+        clSetStatus("busy", "正在读取云端记录…");
+        clAfterAuth(CL.user);
+      } else {
+        clSetStatus("local", "本机模式 · 未登录");
+        clShowLogin(true);
+      }
+    }).catch(function(){
+      clSetStatus("local", "本机模式 · 云端无响应");
+      clShowLogin(true);
+    });
+  }).catch(function(){
+    clSetStatus("local", "本机模式 · 未检测到云端服务");
+    clShowLogin(false);
+  });
+}
+clBoot();
+
+/* 每 45 秒静默拉一次，让多设备之间自动对齐；本机有未上传改动时不打断 */
+setInterval(function(){
+  if(CL.linked && !CL.dirty && !CL.busy && document.visibilityState !== "hidden"){ clPull(true); }
+}, 45000);
+
+window.addEventListener("beforeunload", function(){
+  if(CL.linked && CL.dirty){
+    clearTimeout(CL.timer);
+    try{
+      fetch("/api/state", {
+        method:"PUT", keepalive:true, credentials:"same-origin",
+        headers:{ "Content-Type":"application/json", "X-Requested-With":"zilv", "X-Base-Rev":String(CL.rev) },
+        body: JSON.stringify(state)
+      });
+    }catch(e){}
+  }
+});
 </script>
 </body>
 </html>
