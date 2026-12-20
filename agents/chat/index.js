@@ -101,8 +101,14 @@ function readEnv(env, key) {
 
 function buildAi(env) {
   return {
-    apiKey: readEnv(env, "AI_API_KEY") || readEnv(env, "DASHSCOPE_API_KEY"),
-    baseUrl: readEnv(env, "AI_BASE_URL"),
+    /* 读取顺序：自有变量优先，平台 AI 网关注入的 AI_GATEWAY_* 兜底 */
+    apiKey:
+      readEnv(env, "AI_API_KEY") ||
+      readEnv(env, "DASHSCOPE_API_KEY") ||
+      readEnv(env, "AI_GATEWAY_API_KEY"),
+    /* 网关地址优先级高于 ai-core 默认的百炼端点：有 AI_BASE_URL/AI_GATEWAY_BASE_URL 就走它 */
+    baseUrl: readEnv(env, "AI_BASE_URL") || readEnv(env, "AI_GATEWAY_BASE_URL"),
+    /* 留空时沿用 ai-core 的默认模型，这里不臆造模型名 */
     model: readEnv(env, "AI_MODEL"),
     timeoutMs: readEnv(env, "AI_TIMEOUT_MS"),
   };
@@ -253,7 +259,7 @@ async function handleChat(request, env) {
   const ai = createAi(buildAi(env));
   if (!ai.ready) {
     return jsonResponse(503, {
-      error: "服务端未配置 AI 密钥，AI 助教暂不可用。请在部署环境添加 AI_API_KEY 后重新发布。",
+      error: "服务端未配置 AI 密钥，AI 助教暂不可用。请在部署环境添加 AI_API_KEY（或平台网关变量 AI_GATEWAY_API_KEY）后重新发布。",
     });
   }
 

@@ -57,12 +57,23 @@ const ENV_KEYS = [
   "MAX_USERS",
   "AI_API_KEY",
   "DASHSCOPE_API_KEY",
+  /* 平台 AI 网关注入的变量名（优先于旧变量做兜底），与 agents/chat 读取顺序保持一致 */
+  "AI_GATEWAY_API_KEY",
+  "AI_GATEWAY_BASE_URL",
   "AI_MODEL",
   "AI_BASE_URL",
   "AI_TIMEOUT_MS",
   "PG_POOL_MAX",
   "PG_CONNECT_TIMEOUT_MS",
 ];
+
+/* 云端数据层缺失：云函数运行时没有 node:sqlite 内置模块，
+   所以 DATABASE_URL 为空时绝不能落回 SQLite 分支，直接给出可识别的初始化错误。 */
+function noDatabaseError() {
+  const err = new Error("云端数据层未配置：请在部署环境添加环境变量 DATABASE_URL（Postgres 连接串）后重新部署");
+  err.code = "no_database";
+  return err;
+}
 
 function syncEnv(env) {
   if (!env) return;
@@ -133,6 +144,12 @@ function envSignature() {
 }
 
 function boot() {
+  /* 数据层前置校验（重要，别删）：云函数运行时只有外部 Postgres，
+     没有 node:sqlite，DATABASE_URL 为空时直接报 no_database，
+     避免进入 server/store.js 的 SQLite 分支后抛出 "No such built-in module: node:sqlite"。 */
+  if (!String(process.env.DATABASE_URL || "").trim()) {
+    throw noDatabaseError();
+  }
   const sig = envSignature();
   if (!boots.has(sig)) {
     const p = loadCore()
@@ -145,8 +162,13 @@ function boot() {
           .then(function (store) {
             const ai = createAi
               ? createAi({
-                  apiKey: process.env.AI_API_KEY || process.env.DASHSCOPE_API_KEY || "",
-                  baseUrl: process.env.AI_BASE_URL || "",
+                  /* 读取顺序与 agents/chat 一致：旧变量优先，平台网关变量兜底 */
+                  apiKey:
+                    process.env.AI_API_KEY ||
+                    process.env.DASHSCOPE_API_KEY ||
+                    process.env.AI_GATEWAY_API_KEY ||
+                    "",
+                  baseUrl: process.env.AI_BASE_URL || process.env.AI_GATEWAY_BASE_URL || "",
                   model: process.env.AI_MODEL || "",
                   timeoutMs: process.env.AI_TIMEOUT_MS || "",
                 })
@@ -193,6 +215,10 @@ export async function onRequest(context) {
     app = await boot();
   } catch (e) {
     const msg = String((e && e.message) || e);
+    /* 数据层未配置：单独给可识别的提示，方便前端展示与排查，区别于通用 503 */
+    if (e && e.code === "no_database") {
+      return jsonResponse(503, { error: msg, code: "no_database" });
+    }
     const hint = /DATABASE_URL|connection|ECONN|timeout|getaddrinfo|password|SSL|pg/i.test(msg)
       ? "数据库连不上，请检查云函数环境变量 DATABASE_URL 是否已填、外部库是否处于休眠"
       : "服务初始化失败";

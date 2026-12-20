@@ -2836,9 +2836,18 @@ function clBoot(){
   }
   clFetch("/api/health", { method:"GET" }).then(function(res){
     if(res.status !== 200 || !res.body || !res.body.ok){
-      clSetStatus("local", "本机模式 · 未检测到云端服务");
+      /* 服务端已上线但初始化失败（如云端数据层未配置）时会带明确中文提示，
+         这里把原因展示出来，而不是笼统地说"未检测到云端服务"，方便用户与排查识别 */
+      var why = (res.body && res.body.error) ? String(res.body.error) : "";
+      if(why){
+        clSetStatus("local", "本机模式 · " + why);
+        var st = $("clStatus");
+        if(st){ st.title = why; }
+      } else {
+        clSetStatus("local", "本机模式 · 未检测到云端服务");
+      }
       clShowLogin(false);
-      aiNoteSet("未检测到云端服务，AI 助教暂不可用。请通过服务器地址打开本页面。");
+      aiNoteSet((why || "未检测到云端服务") + "，AI 助教暂不可用。请通过服务器地址打开本页面。");
       aiSetOff();
       return;
     }
